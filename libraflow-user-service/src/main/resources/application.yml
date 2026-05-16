@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: libraflow-user-service
+
+server:
+  port: 8081
+
+logging:
+  level:
+    root: INFO
+    cz.cvut.fel.nss.libraflow: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
