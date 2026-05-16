@@ -23,6 +23,7 @@
 
     <modules>
         <module>libraflow-common</module>
+        <module>libraflow-user-service</module>
     </modules>
 
     <dependencyManagement>
