@@ -19,7 +19,7 @@ import org.springframework.kafka.annotation.EnableKafka;
 @SpringBootApplication
 @EnableKafka
 @EnableJpaRepositories(basePackages = "cz.cvut.fel.nss.libraflow.catalog.repository")
-@EnableElasticsearchRepositories(basePackages = "cz.cvut.fel.nss.libraflow.catalog.search")
+//@EnableElasticsearchRepositories(basePackages = "cz.cvut.fel.nss.libraflow.catalog.search")
 @ComponentScan(basePackages = {
         "cz.cvut.fel.nss.libraflow.catalog",
         "cz.cvut.fel.nss.libraflow.common"
