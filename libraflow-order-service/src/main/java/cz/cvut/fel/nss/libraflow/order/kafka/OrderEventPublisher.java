@@ -2,6 +2,8 @@ package cz.cvut.fel.nss.libraflow.order.kafka;
 
 import cz.cvut.fel.nss.libraflow.common.events.BookBorrowRequested;
 import cz.cvut.fel.nss.libraflow.common.events.BookReturned;
+import cz.cvut.fel.nss.libraflow.common.events.OrderApproved;
+import cz.cvut.fel.nss.libraflow.common.events.OrderRejected;
 import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

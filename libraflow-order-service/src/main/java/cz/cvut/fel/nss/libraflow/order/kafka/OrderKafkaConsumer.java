@@ -1,8 +1,6 @@
 package cz.cvut.fel.nss.libraflow.order.kafka;
 
-import cz.cvut.fel.nss.libraflow.common.events.BookUnavailable;
-import cz.cvut.fel.nss.libraflow.common.events.CopiesDecremented;
-import cz.cvut.fel.nss.libraflow.common.events.CopiesIncremented;
+import cz.cvut.fel.nss.libraflow.common.events.*;
 import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
 import cz.cvut.fel.nss.libraflow.common.model.OrderStatus;
 import cz.cvut.fel.nss.libraflow.order.model.Order;
@@ -47,9 +45,7 @@ public class OrderKafkaConsumer {
         order.setStatus(OrderStatus.APPROVED);
         orderRepository.save(order);
 
-        publisher.publishOrderApproved(new OrderApproved(
-                order.getId(), order.getUserId(),
-                event.getBookTitle(), event.getCorrelationId()));
+        publisher.publishOrderApproved(new OrderApproved(order.getId(), order.getUserId(), event.getBookTitle(), event.getCorrelationId()));
 
         log.info("Order APPROVED orderId={}", order.getId());
     }
@@ -74,8 +70,7 @@ public class OrderKafkaConsumer {
         order.setStatus(OrderStatus.REJECTED);
         orderRepository.save(order);
 
-        publisher.publishOrderRejected(new OrderRejected(
-                order.getId(), order.getUserId(), event.getCorrelationId()));
+        publisher.publishOrderRejected(new OrderRejected(order.getId(), order.getUserId(), event.getReason(), event.getCorrelationId()));
 
         log.info("Order REJECTED orderId={}", order.getId());
     }
