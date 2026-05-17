@@ -1,0 +1,76 @@
+spring:
+  application:
+    name: libraflow-order-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+server:
+  port: 8083
+
+logging:
+  level:
+    root: INFO
+    cz.cvut.fel.nss.libraflow: DEBUG
+
+libraflow:
+  scheduler:
+    reminder-days-before: 3
+    reminder-cron: "0 0 8 * * *"
+  security:
+    jwt:
+      secret: ${LIBRAFLOW_JWT_SECRET:libraflow-very-long-shared-secret-for-hmac-sha256-must-be-at-least-256-bits}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:orders;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+  kafka:
+    bootstrap-servers: localhost:9092
+    listener:
+      missing-topics-fatal: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:9000/oauth2/jwks
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:postgresql://postgres-orders:5432/libraflow_orders
+    username: libraflow
+    password: libraflow_pass
+  jpa:
+    hibernate:
+      ddl-auto: update
+  kafka:
+    bootstrap-servers: kafka:9092
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://libraflow-auth-server:9000/oauth2/jwks
