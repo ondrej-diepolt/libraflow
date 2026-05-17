@@ -2,6 +2,10 @@ package cz.cvut.fel.nss.libraflow.order.service;
 
 import cz.cvut.fel.nss.libraflow.common.dto.OrderCreateDto;
 import cz.cvut.fel.nss.libraflow.common.dto.OrderDto;
+import cz.cvut.fel.nss.libraflow.common.exception.ConflictException;
+import cz.cvut.fel.nss.libraflow.common.exception.ForbiddenException;
+import cz.cvut.fel.nss.libraflow.common.exception.NotFoundException;
+import cz.cvut.fel.nss.libraflow.common.exception.UnprocessableEntityException;
 import cz.cvut.fel.nss.libraflow.common.model.OrderStatus;
 import cz.cvut.fel.nss.libraflow.order.model.Order;
 import cz.cvut.fel.nss.libraflow.order.repository.OrderRepository;
@@ -27,13 +31,13 @@ public class OrderService {
         // FR-05: max 5 aktivních výpůjček
         long activeCount = orderRepository.countByUserIdAndStatus(userId, OrderStatus.APPROVED);
         if (activeCount >= MAX_ACTIVE_ORDERS) {
-            throw new IllegalStateException("Překročen limit " + MAX_ACTIVE_ORDERS + " aktivních výpůjček");
+            throw new UnprocessableEntityException("Borrow limit reached: max " + MAX_ACTIVE_ORDERS + " active orders allowed");
         }
 
         // FR-06: žádná výpůjčka po splatnosti
         boolean hasOverdue = orderRepository.existsByUserIdAndStatusAndDueDateBefore(userId, OrderStatus.APPROVED, LocalDate.now());
         if (hasOverdue) {
-            throw new IllegalStateException("Nelze půjčit – máte výpůjčku po splatnosti");
+            throw new UnprocessableEntityException("Cannot borrow: you have an overdue loan");
         }
 
         // vytvoření Order ve stavu PENDING – Saga začíná zde
@@ -46,16 +50,16 @@ public class OrderService {
     }
 
     public OrderDto returnBook(Long orderId, Long userId) {
-        Order order = orderRepository.findById(orderId).orElseThrow(() -> new IllegalArgumentException("Výpůjčka nenalezena: " + orderId));
+        Order order = orderRepository.findById(orderId).orElseThrow(() -> new NotFoundException("Order not found: " + orderId));
 
         // FR: pouze vlastní výpůjčka
         if (!order.getUserId().equals(userId)) {
-            throw new IllegalStateException("Nemůžete vrátit cizí výpůjčku");
+            throw new ForbiddenException("Cannot return someone else's order");
         }
 
         // FR: nelze vrátit už vrácenou
         if (order.getReturnDate() != null) {
-            throw new IllegalStateException("Výpůjčka již byla vrácena");
+            throw new ConflictException("Order already returned");
         }
 
         order.setReturnDate(LocalDate.now());
@@ -74,7 +78,7 @@ public class OrderService {
 
     public Order findById(Long orderId) {
         return orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Výpůjčka nenalezena: " + orderId));
+                .orElseThrow(() -> new NotFoundException("Order not found: " + orderId));
     }
 
     public List<OrderDto> getOrdersByUser(Long userId) {
@@ -84,7 +88,7 @@ public class OrderService {
                 .toList();
     }
 
-    private OrderDto toDto(Order o){
+    public OrderDto toDto(Order o){
         OrderDto dto = new OrderDto();
         dto.setId(o.getId());
         dto.setBookId(o.getBookId());
