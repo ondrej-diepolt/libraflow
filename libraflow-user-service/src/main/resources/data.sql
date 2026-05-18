@@ -1,11 +1,9 @@
 -- LibraFlow User Service – seed data pro development
 --
--- BCrypt hashe vygenerované z hesel:
---   admin123  → $2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy
---   member123 → $2a$10$5sWmL9VPYZ0YDw1QV/RHmO2hHEzCYUf9bJZ2oBfDXNyB6lNxXFqRO
---
--- Tyto hashe jsou kompatibilní se Spring Security BCryptPasswordEncoder
--- (cost factor 10, který je default).
+-- BCrypt hashe vygenerované přes Spring Security BCryptPasswordEncoder
+-- (cost factor 10) – odpovídají heslům:
+--   admin123  → admin uživatel s rolí ROLE_ADMIN
+--   member123 → member uživatel s rolí ROLE_MEMBER
 --
 -- POZNÁMKA: V produkčním prostředí by se seed admin uživatel vytvářel jinak –
 -- typicky přes environment proměnné nebo dedicated bootstrap proces.
@@ -14,8 +12,8 @@
 INSERT INTO users (username, email, password, first_name, last_name, role)
 VALUES
     ('admin', 'admin@libraflow.cz',
-     '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+     '$2a$10$9CQbSU01g61VLeDuqnp3b.Z85N2NHte3M0nYrbj8np.dkUXBHQUSa',
      'System', 'Administrator', 'ROLE_ADMIN'),
     ('member', 'member@libraflow.cz',
-     '$2a$10$5sWmL9VPYZ0YDw1QV/RHmO2hHEzCYUf9bJZ2oBfDXNyB6lNxXFqRO',
+     '$2a$10$WsJQMN1zFTd9yU16ZLXQ.Oh/Ow5fjCaW1pVyNkl5swBckLy0yQQk2',
      'Test', 'Member', 'ROLE_MEMBER');

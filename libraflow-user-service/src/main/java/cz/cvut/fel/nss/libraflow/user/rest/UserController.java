@@ -66,4 +66,34 @@ public class UserController {
     public UserDto getByUsername(@PathVariable String username) {
         return userService.findByUsername(username);
     }
+
+    /**
+     * INTERNAL endpoint pro Auth Server – obsahuje password hash.
+     *
+     * <p><b>Bezpečnost:</b> Tento endpoint vrací password hash, který je potřeba
+     * pro ověření credentials při loginu. V produkci by měl být chráněn
+     * mTLS / internal API key / síťovou izolací (NetworkPolicy v Kubernetes).
+     * Pro semestrální projekt jen komentář a předpoklad že Auth Server
+     * běží na trusted síti.</p>
+     */
+    @GetMapping("/by-username/{username}/auth-detail")
+    public AuthUserDetail getAuthDetail(@PathVariable String username) {
+        var user = userService.findUserEntityByUsername(username);
+        return new AuthUserDetail(
+                user.getId(),
+                user.getUsername(),
+                user.getPassword(),
+                user.getRole().name()
+        );
+    }
+
+    /**
+     * Internal DTO – vrací password hash. Nesmí být v common (žádná jiná
+     * služba kromě Auth Serveru ho neuvidí).
+     */
+    public record AuthUserDetail(
+            Long id,
+            String username,
+            String passwordHash,
+            String role) {}
 }
