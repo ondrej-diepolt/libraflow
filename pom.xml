@@ -28,6 +28,7 @@
         <module>libraflow-user-service</module>
         <module>libraflow-order-service</module>
         <module>libraflow-auth-server</module>
+        <module>libraflow-api-gateway</module>
     </modules>
 
     <dependencyManagement>
