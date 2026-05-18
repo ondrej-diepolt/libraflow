@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: libraflow-auth-server
+
+server:
+  port: 9000
+
+logging:
+  level:
+    root: INFO
+    cz.cvut.fel.nss.libraflow: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+libraflow:
+  jwt:
+    issuer: libraflow-auth-server
+    ttl-minutes: 60
+  user-service:
+    url: http://localhost:8081
