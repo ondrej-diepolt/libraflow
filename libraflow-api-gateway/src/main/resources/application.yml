@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: libraflow-api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:9000/oauth2/jwks
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    cz.cvut.fel.nss.libraflow: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+libraflow:
+  gateway:
+    routes:
+      - prefix: /api/v1/auth
+        target: http://localhost:9000
+      - prefix: /api/v1/users
+        target: http://localhost:8081
+      - prefix: /api/v1/books
+        target: http://localhost:8082
+      - prefix: /api/v1/authors
+        target: http://localhost:8082
+      - prefix: /api/v1/orders
+        target: http://localhost:8083
+      - prefix: /api/v1/comments
+        target: http://localhost:8082
