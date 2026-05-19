@@ -21,6 +21,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 
 import java.util.List;
 import java.util.Optional;
@@ -153,23 +154,24 @@ public class BookService {
     /**
      * Helper pro indexaci knihy do Elasticsearch po každé write operaci.
      */
+    @CircuitBreaker(name = "elasticsearch", fallbackMethod = "indexInElasticsearchFallback")
     private void indexInElasticsearch(Book book) {
-        try {
-            BookSearchDocument doc = new BookSearchDocument(
-                    String.valueOf(book.getId()),
-                    book.getTitle(),
-                    book.getIsbn(),
-                    book.getDescription(),
-                    book.getAuthors().stream().map(Author::getFullName).toList(),
-                    book.getGenres(),
-                    book.getAvailableCopies()
-            );
-            searchRepository.save(doc);
-            log.debug("Indexed book id={} into elasticsearch", book.getId());
-        } catch (Exception e) {
-            // ES indexace nesmí způsobit rollback PostgreSQL - eventual consistency
-            log.error("Failed to index book id={} into elasticsearch", book.getId(), e);
-        }
+        BookSearchDocument doc = new BookSearchDocument(
+                String.valueOf(book.getId()),
+                book.getTitle(),
+                book.getIsbn(),
+                book.getDescription(),
+                book.getAuthors().stream().map(Author::getFullName).toList(),
+                book.getGenres(),
+                book.getAvailableCopies()
+        );
+        searchRepository.save(doc);
+        log.debug("Indexed book id={} into elasticsearch", book.getId());
+    }
+
+    private void indexInElasticsearchFallback(Book book, Exception ex) {
+        log.error("CircuitBreaker open - failed to index book id={} into elasticsearch: {}",
+                book.getId(), ex.getMessage());
     }
 
     /**
