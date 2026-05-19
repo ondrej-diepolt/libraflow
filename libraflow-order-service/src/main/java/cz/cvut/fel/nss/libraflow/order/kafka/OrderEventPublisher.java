@@ -4,6 +4,7 @@ import cz.cvut.fel.nss.libraflow.common.events.BookBorrowRequested;
 import cz.cvut.fel.nss.libraflow.common.events.BookReturned;
 import cz.cvut.fel.nss.libraflow.common.events.OrderApproved;
 import cz.cvut.fel.nss.libraflow.common.events.OrderRejected;
+import cz.cvut.fel.nss.libraflow.common.events.DueDateApproaching;
 import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +44,11 @@ public class OrderEventPublisher {
     // Saga rollback: výpůjčka zamítnuta → notifikace
     public void publishOrderRejected(OrderRejected event) {
         log.debug("Publishing OrderRejected orderId={}", event.getOrderId());
+        kafkaTemplate.send(KafkaTopics.NOTIFICATIONS, String.valueOf(event.getOrderId()), event);
+    }
+
+    public void publishDueDateApproaching(DueDateApproaching event) {
+        log.debug("Publishing DueDateApproaching orderId={}", event.getOrderId());
         kafkaTemplate.send(KafkaTopics.NOTIFICATIONS, String.valueOf(event.getOrderId()), event);
     }
 }
