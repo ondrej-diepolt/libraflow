@@ -2,6 +2,8 @@ package cz.cvut.fel.nss.libraflow.catalog.model;
 
 import cz.cvut.fel.nss.libraflow.common.model.Genre;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -46,10 +48,11 @@ public class Book {
     @Column(nullable = false)
     private Integer version = 0;
 
-    @ElementCollection(targetClass = Genre.class)
+    @ElementCollection(targetClass = Genre.class, fetch = FetchType.EAGER)
     @CollectionTable(name = "book_genres", joinColumns = @JoinColumn(name = "book_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "genre", length = 50)
+    @Fetch(FetchMode.SUBSELECT)
     private List<Genre> genres = new ArrayList<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
