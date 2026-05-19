@@ -1,0 +1,219 @@
+services:
+  # ===== INFRASTRUCTURE =====
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: libraflow-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks: [libraflow-net]
+    healthcheck:
+      test: ["CMD-SHELL", "echo srvr | nc localhost 2181 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: libraflow-kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks: [libraflow-net]
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: libraflow-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    networks: [libraflow-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  postgres-users:
+    image: postgres:16-alpine
+    container_name: libraflow-postgres-users
+    environment:
+      POSTGRES_DB: libraflow_users
+      POSTGRES_USER: libraflow
+      POSTGRES_PASSWORD: libraflow_pass
+    ports: ["5433:5432"]
+    networks: [libraflow-net]
+    volumes:
+      - postgres-users-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "libraflow", "-d", "libraflow_users"]
+      interval: 5s
+      retries: 5
+
+  postgres-catalog:
+    image: postgres:16-alpine
+    container_name: libraflow-postgres-catalog
+    environment:
+      POSTGRES_DB: libraflow_catalog
+      POSTGRES_USER: libraflow
+      POSTGRES_PASSWORD: libraflow_pass
+    ports: ["5434:5432"]
+    networks: [libraflow-net]
+    volumes:
+      - postgres-catalog-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "libraflow", "-d", "libraflow_catalog"]
+      interval: 5s
+      retries: 5
+
+  postgres-orders:
+    image: postgres:16-alpine
+    container_name: libraflow-postgres-orders
+    environment:
+      POSTGRES_DB: libraflow_orders
+      POSTGRES_USER: libraflow
+      POSTGRES_PASSWORD: libraflow_pass
+    ports: ["5435:5432"]
+    networks: [libraflow-net]
+    volumes:
+      - postgres-orders-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "libraflow", "-d", "libraflow_orders"]
+      interval: 5s
+      retries: 5
+
+  # ===== MICROSERVICES =====
+  libraflow-user-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        MODULE: libraflow-user-service
+    container_name: libraflow-user-service
+    depends_on:
+      postgres-users:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports: ["8081:8081"]
+    networks: [libraflow-net]
+
+  libraflow-catalog-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        MODULE: libraflow-catalog-service
+    container_name: libraflow-catalog-service
+    depends_on:
+      postgres-catalog:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      libraflow-auth-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports: ["8082:8082"]
+    networks: [libraflow-net]
+
+  libraflow-order-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        MODULE: libraflow-order-service
+    container_name: libraflow-order-service
+    depends_on:
+      postgres-orders:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      libraflow-auth-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports: ["8083:8083"]
+    networks: [libraflow-net]
+
+#  libraflow-notification-service:
+#    build:
+#      context: ..
+#      dockerfile: docker/Dockerfile
+#      args:
+#        MODULE: libraflow-notification-service
+#    container_name: libraflow-notification-service
+#    depends_on:
+#      kafka:
+#        condition: service_healthy
+#    environment:
+#      SPRING_PROFILES_ACTIVE: docker
+#    ports: ["8084:8084"]
+#    networks: [libraflow-net]
+
+  libraflow-auth-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        MODULE: libraflow-auth-server
+    container_name: libraflow-auth-server
+    depends_on:
+      libraflow-user-service:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports: ["9000:9000"]
+    networks: [libraflow-net]
+
+  libraflow-api-gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        MODULE: libraflow-api-gateway
+    container_name: libraflow-api-gateway
+    depends_on:
+      libraflow-auth-server:
+        condition: service_started
+      libraflow-user-service:
+        condition: service_started
+      libraflow-catalog-service:
+        condition: service_started
+      libraflow-order-service:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports: ["8080:8080"]
+    networks: [libraflow-net]
+
+networks:
+  libraflow-net:
+    driver: bridge
+
+volumes:
+  postgres-users-data:
+  postgres-catalog-data:
+  postgres-orders-data:
