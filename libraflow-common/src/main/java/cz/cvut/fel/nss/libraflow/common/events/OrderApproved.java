@@ -1,5 +1,6 @@
 package cz.cvut.fel.nss.libraflow.common.events;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 /**
@@ -10,6 +11,8 @@ public class OrderApproved extends DomainEvent{
     private Long orderId;
     private Long userId;
     private String bookTitle;
+    private LocalDate borrowDate;
+    private LocalDate dueDate;
 
     public OrderApproved() { super(); }
 
@@ -22,8 +25,16 @@ public class OrderApproved extends DomainEvent{
 
     public Long getOrderId() { return orderId; }
     public void setOrderId(Long orderId) { this.orderId = orderId; }
+
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
+
     public String getBookTitle() { return bookTitle; }
     public void setBookTitle(String bookTitle) { this.bookTitle = bookTitle; }
+
+    public LocalDate getBorrowDate() { return borrowDate; }
+    public void setBorrowDate(LocalDate borrowDate) { this.borrowDate = borrowDate; }
+
+    public LocalDate getDueDate() { return dueDate; }
+    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
 }
