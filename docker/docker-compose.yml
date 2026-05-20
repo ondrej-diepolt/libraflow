@@ -158,20 +158,20 @@ services:
     ports: ["8083:8083"]
     networks: [libraflow-net]
 
-#  libraflow-notification-service:
-#    build:
-#      context: ..
-#      dockerfile: docker/Dockerfile
-#      args:
-#        MODULE: libraflow-notification-service
-#    container_name: libraflow-notification-service
-#    depends_on:
-#      kafka:
-#        condition: service_healthy
-#    environment:
-#      SPRING_PROFILES_ACTIVE: docker
-#    ports: ["8084:8084"]
-#    networks: [libraflow-net]
+  libraflow-notification-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        MODULE: libraflow-notification-service
+    container_name: libraflow-notification-service
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports: ["8084:8084"]
+    networks: [libraflow-net]
 
   libraflow-auth-server:
     build:

@@ -16,6 +16,14 @@ public class DueDateApproaching extends DomainEvent{
 
     public DueDateApproaching() { super(); }
 
+    public DueDateApproaching(Long orderId, Long userId, Long bookId, LocalDate dueDate) {
+        super();
+        this.orderId = orderId;
+        this.userId = userId;
+        this.bookId = bookId;
+        this.dueDate = dueDate;
+    }
+
     public DueDateApproaching(Long orderId, Long userId, Long bookId, String bookTitle, LocalDate dueDate) {
         super();
         this.orderId = orderId;
