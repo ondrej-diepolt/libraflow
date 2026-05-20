@@ -15,12 +15,10 @@ COPY libraflow-auth-server/pom.xml libraflow-auth-server/
 COPY libraflow-user-service/pom.xml libraflow-user-service/
 COPY libraflow-catalog-service/pom.xml libraflow-catalog-service/
 COPY libraflow-order-service/pom.xml libraflow-order-service/
-#COPY libraflow-notification-service/pom.xml libraflow-notification-service/
+COPY libraflow-notification-service/pom.xml libraflow-notification-service/
 
 # Stáhneme všechny deps offline (cachovaná layer)
-# Verzia po pridani notification service
-#RUN mvn -B -pl libraflow-common,libraflow-api-gateway,libraflow-auth-server,libraflow-user-service,libraflow-catalog-service,libraflow-order-service,libraflow-notification-service dependency:go-offline
-RUN mvn -B -pl libraflow-common,libraflow-api-gateway,libraflow-auth-server,libraflow-user-service,libraflow-catalog-service,libraflow-order-service dependency:go-offline
+RUN mvn -B -pl libraflow-common,libraflow-api-gateway,libraflow-auth-server,libraflow-user-service,libraflow-catalog-service,libraflow-order-service,libraflow-notification-service dependency:go-offline
 
 # Vrstva 2: source code
 COPY libraflow-common libraflow-common/
@@ -29,7 +27,7 @@ COPY libraflow-auth-server libraflow-auth-server/
 COPY libraflow-user-service libraflow-user-service/
 COPY libraflow-catalog-service libraflow-catalog-service/
 COPY libraflow-order-service libraflow-order-service/
-#COPY libraflow-notification-service libraflow-notification-service/
+COPY libraflow-notification-service libraflow-notification-service/
 
 ARG MODULE
 RUN mvn -B -pl ${MODULE} -am clean package -DskipTests
