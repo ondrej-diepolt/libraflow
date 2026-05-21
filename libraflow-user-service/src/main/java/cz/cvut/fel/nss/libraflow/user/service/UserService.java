@@ -2,9 +2,11 @@ package cz.cvut.fel.nss.libraflow.user.service;
 
 import cz.cvut.fel.nss.libraflow.common.dto.UserDto;
 import cz.cvut.fel.nss.libraflow.common.dto.UserRegistrationDto;
+import cz.cvut.fel.nss.libraflow.common.events.UserRegistered;
 import cz.cvut.fel.nss.libraflow.common.exception.ConflictException;
 import cz.cvut.fel.nss.libraflow.common.exception.NotFoundException;
 import cz.cvut.fel.nss.libraflow.common.model.Role;
+import cz.cvut.fel.nss.libraflow.user.kafka.UserEventPublisher;
 import cz.cvut.fel.nss.libraflow.user.model.User;
 import cz.cvut.fel.nss.libraflow.user.repository.UserRepository;
 import org.slf4j.Logger;
@@ -32,10 +34,13 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserEventPublisher eventPublisher;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                       UserEventPublisher eventPublisher) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -69,6 +74,12 @@ public class UserService {
         user = userRepository.save(user);
 
         log.info("Registered new user id={} username={}", user.getId(), user.getUsername());
+
+        eventPublisher.publishUserRegistered(new UserRegistered(
+                user.getId(), user.getUsername(), user.getEmail(),
+                user.getFirstName(), user.getLastName()
+        ));
+
         return toDto(user);
     }
 
