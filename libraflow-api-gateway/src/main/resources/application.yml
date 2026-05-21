@@ -5,7 +5,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: http://localhost:9000/oauth2/jwks
+          jwk-set-uri: http://libraflow-auth-server:9000/oauth2/jwks
 
 server:
   port: 8080
@@ -25,14 +25,12 @@ libraflow:
   gateway:
     routes:
       - prefix: /api/v1/auth
-        target: http://localhost:9000
+        target: http://libraflow-auth-server:9000
       - prefix: /api/v1/users
-        target: http://localhost:8081
+        target: http://libraflow-user-service:8081
       - prefix: /api/v1/books
-        target: http://localhost:8082
+        target: http://libraflow-catalog-service:8082
       - prefix: /api/v1/authors
-        target: http://localhost:8082
+        target: http://libraflow-catalog-service:8082
       - prefix: /api/v1/orders
-        target: http://localhost:8083
-      - prefix: /api/v1/comments
-        target: http://localhost:8082
+        target: http://libraflow-order-service:8083
