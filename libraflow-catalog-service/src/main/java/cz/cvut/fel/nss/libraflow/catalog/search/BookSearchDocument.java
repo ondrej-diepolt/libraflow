@@ -6,6 +6,7 @@ import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
@@ -14,7 +15,9 @@ import java.util.List;
  * Read path: BookSearchRepository (Elasticsearch)
  */
 @Document(indexName = "books")
-public class BookSearchDocument {
+public class BookSearchDocument implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Id
     private String id;
