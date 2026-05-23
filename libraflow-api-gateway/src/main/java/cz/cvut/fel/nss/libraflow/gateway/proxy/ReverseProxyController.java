@@ -78,10 +78,16 @@ public class ReverseProxyController {
         try {
             RestClient.RequestBodySpec spec = restClient.method(method).uri(targetUrl);
 
-            // Propagace Content-Type pokud je v requestu
+            // Propagacia Content-Type pokud je v requestu
             String contentType = request.getHeader(HttpHeaders.CONTENT_TYPE);
             if (contentType != null) {
                 spec.contentType(MediaType.parseMediaType(contentType));
+            }
+
+            // Forward Authorization header na backend (backend validuje JWT samostatne)
+            String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
+            if (authHeader != null) {
+                spec.header(HttpHeaders.AUTHORIZATION, authHeader);
             }
 
             // Propagace user kontextu z JWT (pokud autentizovaný)

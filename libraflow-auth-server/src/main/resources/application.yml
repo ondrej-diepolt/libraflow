@@ -1,6 +1,8 @@
 spring:
   application:
     name: libraflow-auth-server
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
 
 server:
   port: 9000
@@ -20,8 +22,6 @@ libraflow:
   jwt:
     issuer: libraflow-auth-server
     ttl-minutes: 60
-  user-service:
-    url: http://localhost:8081
 
 resilience4j:
   circuitbreaker:
@@ -32,3 +32,23 @@ resilience4j:
         waitDurationInOpenState: 10s
         permittedNumberOfCallsInHalfOpenState: 3
         registerHealthIndicator: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+libraflow:
+  user-service:
+    url: http://localhost:8081
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+libraflow:
+  user-service:
+    url: http://libraflow-user-service:8081
