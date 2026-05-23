@@ -64,7 +64,7 @@ spring:
           jwk-set-uri: http://localhost:9000/oauth2/jwks
   sql:
     init:
-      mode: always
+      mode: never
 
 ---
 spring:
