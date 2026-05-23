@@ -183,6 +183,18 @@ public class BookService {
         book.ifPresent(this::indexInElasticsearch);
     }
 
+    /**
+     * Re-index všetkých kníh do Elasticsearch.
+     * Volané z DataInitializer pri štarte – rieši situáciu
+     * keď ES kontajner reštartuje a stratí index.
+     */
+    @Transactional(readOnly = true)
+    public void reindexAll() {
+        List<Book> all = bookRepository.findAll();
+        all.forEach(this::indexInElasticsearch);
+        log.info("reindexAll: indexed {} books to Elasticsearch", all.size());
+    }
+
     private BookDto toDto(Book b) {
         BookDto dto = new BookDto();
         dto.setId(b.getId());
