@@ -1,5 +1,6 @@
 package cz.cvut.fel.nss.libraflow.user.kafka;
 
+import cz.cvut.fel.nss.libraflow.common.events.DomainEvent;
 import cz.cvut.fel.nss.libraflow.common.events.UserRegistered;
 import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
 import org.slf4j.Logger;
@@ -12,9 +13,9 @@ public class UserEventPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(UserEventPublisher.class);
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String, DomainEvent> kafkaTemplate;
 
-    public UserEventPublisher(KafkaTemplate<String, Object> kafkaTemplate) {
+    public UserEventPublisher(KafkaTemplate<String, DomainEvent> kafkaTemplate) {
         this.kafkaTemplate = kafkaTemplate;
     }
 
