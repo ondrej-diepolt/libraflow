@@ -1,9 +1,6 @@
 package cz.cvut.fel.nss.libraflow.catalog.kafka;
 
-import cz.cvut.fel.nss.libraflow.common.events.BookDeleted;
-import cz.cvut.fel.nss.libraflow.common.events.BookUnavailable;
-import cz.cvut.fel.nss.libraflow.common.events.CopiesDecremented;
-import cz.cvut.fel.nss.libraflow.common.events.CopiesIncremented;
+import cz.cvut.fel.nss.libraflow.common.events.*;
 import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,9 +12,9 @@ public class CatalogEventPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(CatalogEventPublisher.class);
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String, DomainEvent> kafkaTemplate;
 
-    public CatalogEventPublisher(KafkaTemplate<String, Object> kafkaTemplate) {
+    public CatalogEventPublisher(KafkaTemplate<String, DomainEvent> kafkaTemplate) {
         this.kafkaTemplate = kafkaTemplate;
     }
 

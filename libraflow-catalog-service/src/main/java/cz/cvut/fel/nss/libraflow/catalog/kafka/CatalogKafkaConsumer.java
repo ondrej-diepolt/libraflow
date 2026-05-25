@@ -3,15 +3,12 @@ package cz.cvut.fel.nss.libraflow.catalog.kafka;
 import cz.cvut.fel.nss.libraflow.catalog.model.Book;
 import cz.cvut.fel.nss.libraflow.catalog.repository.BookRepository;
 import cz.cvut.fel.nss.libraflow.catalog.service.BookService;
-import cz.cvut.fel.nss.libraflow.common.events.BookBorrowRequested;
-import cz.cvut.fel.nss.libraflow.common.events.BookReturned;
-import cz.cvut.fel.nss.libraflow.common.events.BookUnavailable;
-import cz.cvut.fel.nss.libraflow.common.events.CopiesDecremented;
-import cz.cvut.fel.nss.libraflow.common.events.CopiesIncremented;
+import cz.cvut.fel.nss.libraflow.common.events.*;
 import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
 import jakarta.persistence.OptimisticLockException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.annotation.KafkaHandler;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
@@ -29,6 +26,7 @@ import java.util.Optional;
  * měla použít outbox/inbox pattern.</p>
  */
 @Component
+@KafkaListener(topics = KafkaTopics.ORDERS, groupId = "catalog-service")
 public class CatalogKafkaConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(CatalogKafkaConsumer.class);
@@ -37,21 +35,14 @@ public class CatalogKafkaConsumer {
     private final BookService bookService;
     private final CatalogEventPublisher publisher;
 
-    public CatalogKafkaConsumer(BookRepository bookRepository, BookService bookService,
-                                CatalogEventPublisher publisher) {
+    public CatalogKafkaConsumer(BookRepository bookRepository, BookService bookService, CatalogEventPublisher publisher) {
         this.bookRepository = bookRepository;
         this.bookService = bookService;
         this.publisher = publisher;
     }
 
-    /**
-     * Saga krok 2: reakce na BookBorrowRequested.
-     * <p>Při optimistic lock conflict je retry s exponential backoff.</p>
-     */
-    @KafkaListener(topics = KafkaTopics.ORDERS, groupId = "catalog-service-borrow",
-            containerFactory = "borrowRequestListenerFactory")
-    @Retryable(retryFor = OptimisticLockException.class,
-            maxAttempts = 3, backoff = @Backoff(delay = 100, multiplier = 2))
+    @KafkaHandler
+    @Retryable(retryFor = OptimisticLockException.class, maxAttempts = 3, backoff = @Backoff(delay = 100, multiplier = 2))
     @Transactional
     public void onBookBorrowRequested(BookBorrowRequested event) {
         log.info("Received BookBorrowRequested orderId={} bookId={} corrId={}",
@@ -84,11 +75,7 @@ public class CatalogKafkaConsumer {
         log.info("Decremented copies for book id={} remaining={}", book.getId(), book.getAvailableCopies());
     }
 
-    /**
-     * Reakce na BookReturned: regulérní vrácení nebo Saga rollback kompenzace.
-     */
-    @KafkaListener(topics = KafkaTopics.ORDERS, groupId = "catalog-service-return",
-            containerFactory = "bookReturnedListenerFactory")
+    @KafkaHandler
     @Transactional
     public void onBookReturned(BookReturned event) {
         log.info("Received BookReturned orderId={} bookId={} compensation={} corrId={}",
@@ -109,5 +96,10 @@ public class CatalogKafkaConsumer {
                 book.getAvailableCopies(), event.getCorrelationId()));
 
         log.info("Incremented copies for book id={} now={}", book.getId(), book.getAvailableCopies());
+    }
+
+    @KafkaHandler(isDefault = true)
+    public void ignoredEvent(DomainEvent event) {
+        log.debug("Ignored event type={} eventId={}", event.getClass().getSimpleName(), event.getEventId());
     }
 }
