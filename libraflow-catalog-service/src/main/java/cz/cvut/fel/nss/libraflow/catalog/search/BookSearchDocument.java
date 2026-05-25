@@ -31,7 +31,7 @@ public class BookSearchDocument implements Serializable {
     @Field(type = FieldType.Text, analyzer = "standard")
     private String description;
 
-    @Field(type = FieldType.Keyword)
+    @Field(type = FieldType.Text, analyzer = "standard")
     private List<String> authorNames;
 
     @Field(type = FieldType.Keyword)

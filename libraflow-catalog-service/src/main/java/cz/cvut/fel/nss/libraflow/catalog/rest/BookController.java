@@ -56,7 +56,8 @@ public class BookController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Page<BookSearchDocument> result = searchRepository
-                .findByTitleContainingOrDescriptionContaining(q, q, PageRequest.of(page, size));
+                .findByTitleContainingOrDescriptionContainingOrAuthorNamesContaining(
+                        q, q, q, PageRequest.of(page, size));
         return new PageResponse<>(result.getContent(), page, size, result.getTotalElements());
     }
 
