@@ -17,4 +17,7 @@ public interface BookSearchRepository extends ElasticsearchRepository<BookSearch
     List<BookSearchDocument> findByIsbn(String isbn);
 
     List<BookSearchDocument> findByAuthorNamesContaining(String authorName);
+
+    Page<BookSearchDocument> findByTitleContainingOrDescriptionContainingOrAuthorNamesContaining(
+            String title, String description, String authorName, Pageable pageable);
 }
