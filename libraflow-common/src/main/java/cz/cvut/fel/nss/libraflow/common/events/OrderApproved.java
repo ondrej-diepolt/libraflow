@@ -7,7 +7,7 @@ import java.util.UUID;
  * OrderService → NotificationService.
  * Výpůjčka schválena – CatalogService úspěšně dekrementoval kopie.
  */
-public class OrderApproved extends DomainEvent{
+public class OrderApproved extends DomainEvent {
     private Long orderId;
     private Long userId;
     private String bookTitle;
@@ -21,6 +21,17 @@ public class OrderApproved extends DomainEvent{
         this.orderId = orderId;
         this.userId = userId;
         this.bookTitle = bookTitle;
+    }
+
+    /** Plný konštruktor — obsahuje borrowDate a dueDate pre notifikáciu */
+    public OrderApproved(Long orderId, Long userId, String bookTitle,
+                         UUID correlationId, LocalDate borrowDate, LocalDate dueDate) {
+        super(correlationId);
+        this.orderId = orderId;
+        this.userId = userId;
+        this.bookTitle = bookTitle;
+        this.borrowDate = borrowDate;
+        this.dueDate = dueDate;
     }
 
     public Long getOrderId() { return orderId; }
