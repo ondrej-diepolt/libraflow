@@ -1,10 +1,6 @@
 package cz.cvut.fel.nss.libraflow.order.kafka;
 
-import cz.cvut.fel.nss.libraflow.common.events.BookBorrowRequested;
-import cz.cvut.fel.nss.libraflow.common.events.BookReturned;
-import cz.cvut.fel.nss.libraflow.common.events.OrderApproved;
-import cz.cvut.fel.nss.libraflow.common.events.OrderRejected;
-import cz.cvut.fel.nss.libraflow.common.events.DueDateApproaching;
+import cz.cvut.fel.nss.libraflow.common.events.*;
 import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,19 +12,17 @@ public class OrderEventPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(OrderEventPublisher.class);
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String, DomainEvent> kafkaTemplate;
 
-    public OrderEventPublisher(KafkaTemplate<String, Object> kafkaTemplate) {
+    public OrderEventPublisher(KafkaTemplate<String, DomainEvent> kafkaTemplate) {
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    // Saga krok 1: výpůjčka zahájena
     public void publishBookBorrowRequested(BookBorrowRequested event) {
         log.debug("Publishing BookBorrowRequested orderId={}", event.getOrderId());
         kafkaTemplate.send(KafkaTopics.ORDERS, String.valueOf(event.getOrderId()), event);
     }
 
-    // UC-03: vrácení knihy / Saga rollback tok B
     public void publishBookReturned(BookReturned event) {
         log.debug("Publishing BookReturned orderId={} compensation={}",
                 event.getOrderId(), event.isCompensation());
