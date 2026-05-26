@@ -75,9 +75,7 @@ public class CatalogKafkaConsumer {
             return;
         }
 
-        book.decreaseAvailableCopies();
-        bookRepository.save(book);
-        bookService.reindex(book.getId());
+        bookService.decreaseAvailability(book);
 
         publisher.publishCopiesDecremented(new CopiesDecremented(
                 event.getOrderId(), event.getBookId(), book.getTitle(),
@@ -103,9 +101,8 @@ public class CatalogKafkaConsumer {
         }
 
         Book book = bookOpt.get();
-        book.increaseAvailableCopies();
-        bookRepository.save(book);
-        bookService.reindex(book.getId());
+
+        bookService.increaseAvailability(book);
 
         publisher.publishCopiesIncremented(new CopiesIncremented(
                 event.getOrderId(), event.getBookId(),

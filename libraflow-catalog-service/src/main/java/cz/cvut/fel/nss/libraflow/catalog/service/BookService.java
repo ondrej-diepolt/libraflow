@@ -210,4 +210,26 @@ public class BookService {
                 .toList());
         return dto;
     }
+
+    @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#book.id"),
+            @CacheEvict(value = CacheConfig.SEARCH_RESULTS_CACHE, allEntries = true)
+    })
+    public void decreaseAvailability(Book book) {
+        book.decreaseAvailableCopies();
+        bookRepository.save(book);
+        reindex(book.getId());
+    }
+
+    @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#book.id"),
+            @CacheEvict(value = CacheConfig.SEARCH_RESULTS_CACHE, allEntries = true)
+    })
+    public void increaseAvailability(Book book) {
+        book.increaseAvailableCopies();
+        bookRepository.save(book);
+        reindex(book.getId());
+    }
 }
