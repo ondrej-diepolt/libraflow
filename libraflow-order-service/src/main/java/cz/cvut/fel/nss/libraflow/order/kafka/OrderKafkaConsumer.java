@@ -26,7 +26,6 @@ public class OrderKafkaConsumer {
 
     /**
      * Saga krok 3: CatalogService dekrementoval kopie → schval výpůjčku.
-     * Základní tok z PDF kap. 8.
      */
     @KafkaListener(topics = KafkaTopics.CATALOG, groupId = "order-service-copies-decremented",
             containerFactory = "copiesDecrementedListenerFactory")
@@ -41,13 +40,27 @@ public class OrderKafkaConsumer {
             return;
         }
 
-        // PENDING → APPROVED
+        // IDEMPOTENCY GUARD: prechod iba z PENDING → APPROVED
+        if (order.getStatus() != OrderStatus.PENDING) {
+            log.warn("Order {} is already in status {} — ignoring duplicate CopiesDecremented",
+                    order.getId(), order.getStatus());
+            return;
+        }
+
         order.setStatus(OrderStatus.APPROVED);
         orderRepository.save(order);
 
-        publisher.publishOrderApproved(new OrderApproved(order.getId(), order.getUserId(), event.getBookTitle(), event.getCorrelationId()));
+        // FIX: plný konštruktor s bookTitle, borrowDate, dueDate
+        publisher.publishOrderApproved(new OrderApproved(
+                order.getId(),
+                order.getUserId(),
+                event.getBookTitle(),
+                event.getCorrelationId(),
+                order.getBorrowDate(),
+                order.getDueDate()));
 
-        log.info("Order APPROVED orderId={}", order.getId());
+        log.info("Order APPROVED orderId={} bookTitle={} dueDate={}",
+                order.getId(), event.getBookTitle(), order.getDueDate());
     }
 
     /**
@@ -66,13 +79,20 @@ public class OrderKafkaConsumer {
             return;
         }
 
-        // PENDING → REJECTED
+        // IDEMPOTENCY GUARD: prechod iba z PENDING → REJECTED
+        if (order.getStatus() != OrderStatus.PENDING) {
+            log.warn("Order {} is already in status {} — ignoring late BookUnavailable (reason={})",
+                    order.getId(), order.getStatus(), event.getReason());
+            return;
+        }
+
         order.setStatus(OrderStatus.REJECTED);
         orderRepository.save(order);
 
-        publisher.publishOrderRejected(new OrderRejected(order.getId(), order.getUserId(), event.getReason(), event.getCorrelationId()));
+        publisher.publishOrderRejected(new OrderRejected(
+                order.getId(), order.getUserId(), event.getReason(), event.getCorrelationId()));
 
-        log.info("Order REJECTED orderId={}", order.getId());
+        log.info("Order REJECTED orderId={} reason={}", order.getId(), event.getReason());
     }
 
     /**
@@ -85,6 +105,5 @@ public class OrderKafkaConsumer {
         log.info("Received CopiesIncremented orderId={} corrId={} – rollback confirmed",
                 event.getOrderId(), event.getCorrelationId());
         // rollback tok B – kopie jsou obnoveny, order je již REJECTED
-        // jen logujeme potvrzení
     }
 }
