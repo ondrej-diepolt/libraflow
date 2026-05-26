@@ -1,18 +1,17 @@
 package cz.cvut.fel.nss.libraflow.notification.kafka;
 
-import cz.cvut.fel.nss.libraflow.common.events.DueDateApproaching;
-import cz.cvut.fel.nss.libraflow.common.events.OrderApproved;
-import cz.cvut.fel.nss.libraflow.common.events.OrderRejected;
-import cz.cvut.fel.nss.libraflow.common.events.UserRegistered;
+import cz.cvut.fel.nss.libraflow.common.events.*;
 import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
 import cz.cvut.fel.nss.libraflow.notification.service.IdempotencyTracker;
 import cz.cvut.fel.nss.libraflow.notification.service.MockEmailSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.annotation.KafkaHandler;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 @Component
+@KafkaListener(topics = {KafkaTopics.NOTIFICATIONS, KafkaTopics.USERS}, groupId = "notification-service")
 public class NotificationKafkaConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationKafkaConsumer.class);
@@ -26,8 +25,7 @@ public class NotificationKafkaConsumer {
         this.idempotencyTracker = idempotencyTracker;
     }
 
-    @KafkaListener(topics = KafkaTopics.NOTIFICATIONS, groupId = "notification-service-approved",
-            containerFactory = "orderApprovedListenerFactory")
+    @KafkaHandler
     public void onOrderApproved(OrderApproved event) {
         if (!idempotencyTracker.markIfFirst(event.getEventId())) {
             log.debug("Skipping duplicate eventId={}", event.getEventId());
@@ -54,8 +52,7 @@ public class NotificationKafkaConsumer {
                 "Book Borrow Approved: " + event.getBookTitle(), body);
     }
 
-    @KafkaListener(topics = KafkaTopics.NOTIFICATIONS, groupId = "notification-service-rejected",
-            containerFactory = "orderRejectedListenerFactory")
+    @KafkaHandler
     public void onOrderRejected(OrderRejected event) {
         if (!idempotencyTracker.markIfFirst(event.getEventId())) return;
         log.info("Sending OrderRejected notification orderId={}", event.getOrderId());
@@ -75,8 +72,7 @@ public class NotificationKafkaConsumer {
                 "Book Borrow Rejected", body);
     }
 
-    @KafkaListener(topics = KafkaTopics.NOTIFICATIONS, groupId = "notification-service-reminder",
-            containerFactory = "dueDateApproachingListenerFactory")
+    @KafkaHandler
     public void onDueDateApproaching(DueDateApproaching event) {
         if (!idempotencyTracker.markIfFirst(event.getEventId())) return;
         log.info("Sending due date reminder orderId={}", event.getOrderId());
@@ -97,8 +93,7 @@ public class NotificationKafkaConsumer {
                 "Reminder: Book due soon", body);
     }
 
-    @KafkaListener(topics = KafkaTopics.USERS, groupId = "notification-service-welcome",
-            containerFactory = "userRegisteredListenerFactory")
+    @KafkaHandler
     public void onUserRegistered(UserRegistered event) {
         if (!idempotencyTracker.markIfFirst(event.getEventId())) return;
         log.info("Sending welcome email to userId={} email={}", event.getUserId(), event.getEmail());
@@ -116,5 +111,10 @@ public class NotificationKafkaConsumer {
                 """.formatted(event.getFirstName(), event.getLastName(),
                 event.getUsername(), event.getEmail());
         emailSender.send(event.getEmail(), "Welcome to LibraFlow", body);
+    }
+
+    @KafkaHandler(isDefault = true)
+    public void ignoredEvent(DomainEvent event) {
+        log.debug("Ignored event type={} eventId={}", event.getClass().getSimpleName(), event.getEventId());
     }
 }
