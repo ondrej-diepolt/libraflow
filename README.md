@@ -252,7 +252,7 @@ Funkční ověření celého systému je v **Postman kolekci**, která slouží 
 
 ➡️ [`postman/LibraFlow – Testovacia kolekcia v2.json`](postman/LibraFlow%20%E2%80%93%20Testovacia%20kolekcia%20v2.json)
 
-Kolekce má **17 složek (~90 requestů)** a pokrývá UC-01/03/04/05/06, požadavky FR-05/09/10, security (JWT edge cases, role), Hazelcast cache, Elasticsearch indexaci/vyhledávání a Saga flow (happy path + oba rollback scénáře).
+Kolekce má **18 složek (0–17), 110 requestů** a pokrývá UC-01/03/04/05/06, požadavky FR-05/09/10, security (JWT edge cases, role), Hazelcast cache, Elasticsearch indexaci/vyhledávání a Saga flow (happy path + oba rollback scénáře).
 
 Detailní popis jednotlivých scénářů a jejich vzájemných závislostí: [`docs/POSTMAN.md`](docs/POSTMAN.md).
 
