@@ -3,71 +3,42 @@
 **Event-driven microservices systém pro správu knihovny**  
 Semestrální projekt NSS (B231), ČVUT FEL · 3-členný tým
 
+Architektura, UML diagramy a kompletní analýza: viz [`docs/LibraFlow_Dokumentace.docx`](docs/LibraFlow_Dokumentace.docx).
+
 ---
 
 ## Obsah
 
-1. [Jak projekt buildím a spustím](#1-jak-projekt-buildím-a-spustím)
+1. [Jak projekt spustím](#1-jak-projekt-spustím)
 2. [Endpointy pro ověření zadání](#2-endpointy-pro-ověření-zadání)
-    - [Cache – GET endpoint (aktivní i pasivní)](#21-cache--get-endpoint-aktivní-i-pasivní)
-    - [Kafka – producer a consumer](#22-kafka--producer-a-consumer)
-    - [Security – kde a jak](#23-security--kde-a-jak)
-    - [Elasticsearch – kde a jak](#24-elasticsearch--kde-a-jak)
-    - [Interceptor – kde a jak](#25-interceptor--kde-a-jak)
-3. [Implementované Use Cases (4+)](#3-implementované-use-cases)
+   - [Cache – GET endpoint (aktivní i pasivní)](#21-cache--get-endpoint-aktivní-i-pasivní)
+   - [Kafka – producer a consumer](#22-kafka--producer-a-consumer)
+   - [Security – kde a jak](#23-security--kde-a-jak)
+   - [Elasticsearch – kde a jak](#24-elasticsearch--kde-a-jak)
+   - [Interceptor – kde a jak](#25-interceptor--kde-a-jak)
+3. [Implementované Use Cases](#3-implementované-use-cases)
 4. [Design patterns – kde je najít](#4-design-patterns--kde-je-najít)
 5. [Co není implementováno](#5-co-není-implementováno)
-6. [Architektura](#6-architektura)
-7. [Demo scénáře (curl – end-to-end)](#7-demo-scénáře-curl--end-to-end)
-8. [Struktura repozitáře](#8-struktura-repozitáře)
-9. [Tým a commity](#9-tým-a-commity)
+6. [Testování](#6-testování)
 
 ---
 
-## 1. Jak projekt buildím a spustím
+## 1. Jak projekt spustím
 
 ### Prerekvizity
 
 - Java 21, Maven 3.9+, Docker + Docker Compose, (volitelně `jq`)
 
-### Varianta A – Docker Compose (doporučeno, vše jedním příkazem)
+### Spuštění (Docker Compose)
 
 ```bash
 cd docker
 docker compose up --build
 ```
 
-První build ~5 minut. Ověření:
+První build trvá **přes 5 minut** – stáhne závislosti, sestaví všech 6 služeb a nastartuje infrastrukturu (3× PostgreSQL, Kafka, Zookeeper, Elasticsearch). Služby naběhnou až po health-checku infrastruktury (`service_healthy` závislosti v compose).
 
-```bash
-curl http://localhost:8080/actuator/health
-```
-
-### Varianta B – Lokální development (infrastruktura v Dockeru, služby nativně)
-
-```bash
-# 1) Spustit infrastrukturu
-cd docker
-docker compose up -d postgres-users postgres-catalog postgres-orders kafka zookeeper elasticsearch
-
-# 2) Build celého projektu
-cd ..
-mvn clean install -DskipTests
-
-# 3) Každou službu v samostatném terminálu
-mvn -pl libraflow-user-service        spring-boot:run
-mvn -pl libraflow-catalog-service     spring-boot:run
-mvn -pl libraflow-order-service       spring-boot:run
-mvn -pl libraflow-notification-service spring-boot:run
-mvn -pl libraflow-auth-server         spring-boot:run
-mvn -pl libraflow-api-gateway         spring-boot:run
-```
-
-### Dev profil (H2 in-memory, bez Kafky/ES – rychlá inspekce jedné služby)
-
-```bash
-mvn -pl libraflow-catalog-service spring-boot:run -Dspring-boot.run.profiles=dev
-```
+Funkčnost ověř přes přiloženou Postman kolekci (viz [sekce 6](#6-testování)) – složka `0. PRE-CHECK` zkontroluje health všech služeb.
 
 ### Seed data po startu
 
@@ -76,7 +47,7 @@ mvn -pl libraflow-catalog-service spring-boot:run -Dspring-boot.run.profiles=dev
 | `admin` | `admin123` | `ROLE_ADMIN` |
 | `member` | `member123` | `ROLE_MEMBER` |
 
-Katalog: 10+ knih s autory (žánry EDUCATIONAL, FICTION, SCIENCE, …).
+Katalog: **8 knih** s autory (žánry `FICTION`, `SCIENCE_FICTION`, `FANTASY`, `EDUCATIONAL`, `DRAMA`).
 
 ---
 
@@ -142,36 +113,6 @@ Projekt používá **4 Kafka topics**. Níže jsou endpointy, které spouštěj�
 - `libraflow-order-service/src/main/java/.../order/kafka/OrderKafkaConsumer.java`
 - `libraflow-notification-service/src/main/java/.../notification/kafka/NotificationKafkaConsumer.java`
 
-**Ověření Kafka curl (spustí celý Saga flow):**
-```bash
-# Login
-TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"member","password":"member123"}' | jq -r .accessToken)
-
-# POST /orders → spustí BookBorrowRequested event do Kafky
-curl -X POST http://localhost:8080/api/v1/orders \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"bookId": 1, "borrowDays": 14}'
-```
-
-Výstup v logu (3 různé služby):
-```
-# OrderService:
-Publishing BookBorrowRequested event for bookId=1, orderId=1
-
-# CatalogService:
-[KAFKA] Received BookBorrowRequested bookId=1
-Decremented copies for book id=1, publishing CopiesDecremented
-
-# OrderService:
-[KAFKA] Received CopiesDecremented for orderId=1 → APPROVED
-
-# NotificationService:
-[MOCK EMAIL] To: member@libraflow.cz Subject: Book Borrow Approved
-```
-
 ---
 
 ### 2.3 Security – kde a jak
@@ -210,7 +151,9 @@ curl -X DELETE http://localhost:8080/api/v1/books/1 \
 
 ### 2.4 Elasticsearch – kde a jak
 
-Elasticsearch slouží jako **read side pro fulltext vyhledávání** (CQRS pattern).
+Elasticsearch slouží jako **read side pro fulltext vyhledávání** (parciální **CQRS**).
+
+> **Poznámka k návrhu (odklon od původní analýzy):** Původní analýza počítala s Elasticsearch jako primárním úložištěm katalogu. V implementaci jsme zvolili **PostgreSQL jako write/transakční úložiště + Elasticsearch jako read model** pro fulltext. Důvod: relační DB je praktičtější pro transakční vazby a konzistenci spojené s objednávkami (dekrementace kopií, optimistic/pessimistic locking). Jde tedy o **parciální CQRS** – oddělen je pouze read model (ES), synchronizovaný při write operacích.
 
 | Co | Kde |
 |---|---|
@@ -252,60 +195,43 @@ Implementace: `AuditInterceptor` v modulu `libraflow-common` – loguje **každ�
 
 Loguje: HTTP method, URI, response status, `userId` z JWT (nebo `anonymous`), doba zpracování v ms, remote IP.
 
+**Jak ověřit za běhu** (po vyvolání libovolného requestu, např. z Postman kolekce):
+```bash
+# Audit logy jedné služby
+docker compose logs -f libraflow-order-service | grep "\[AUDIT\]"
+
+# Audit logy napříč všemi službami
+docker compose logs -f | grep "\[AUDIT\]"
+```
+
 ---
 
 ## 3. Implementované Use Cases
 
-> Celkem **5 UC implementováno** (3 členové × 2 UC = min. 6, UC-02 vynecháno – viz sekce 5).
+> Implementováno **5 Use Cases**. UC-02 (komentáře) vynecháno – viz [sekce 5](#5-co-není-implementováno).
 
-| ID | Název | Kdo | Třída / endpoint |
-|---|---|---|---|
-| **UC-01** | Půjčení knihy (Saga choreography) | Č2 | `OrderService.createOrder()` → `POST /api/v1/orders` |
-| **UC-03** | Vrácení knihy | Č2 | `OrderService.returnBook()` → `PATCH /api/v1/orders/{id}/return` |
-| **UC-04** | Admin CRUD katalog (knihy + autoři) | Č1 | `BookService`, `AuthorService` → `POST/PUT/DELETE /api/v1/books` |
-| **UC-05** | Registrace + login (JWT) | Č3 | `UserService.register()` → `POST /api/v1/users/register` |
-| **UC-06** | Periodická upomínka 3 dny před termínem | Č2 | `DueDateReminderScheduler.sendDueDateReminders()` (cron `0 0 8 * * *`) |
-
-### UC-01 – Tok půjčení knihy (happy path + failure path)
-
-```
-# Happy path
-POST /api/v1/orders {"bookId":X,"borrowDays":14}
-  → OrderService: Order{PENDING} → Kafka BookBorrowRequested
-  → CatalogService: decrementCopies → Kafka CopiesDecremented
-  → OrderService: Order{APPROVED} → Kafka OrderApproved
-  → NotificationService: [MOCK EMAIL] Approved
-
-# Failure path (kniha nedostupná)
-  → CatalogService: availableCopies=0 → Kafka BookUnavailable
-  → OrderService: Order{REJECTED} → Kafka OrderRejected
-  → NotificationService: [MOCK EMAIL] Rejected
-
-# Failure path (uživatel má 5 aktivních výpůjček)
-  → OrderService: throws TooManyActiveOrdersException → 422
-
-# Failure path (uživatel má po sobě jdoucí výpůjčku)
-  → OrderService: throws OverdueOrderException → 422
-```
+| ID | Název | Třída / endpoint |
+|---|---|---|
+| **UC-01** | Půjčení knihy (Saga choreography) | `OrderService.createOrder()` → `POST /api/v1/orders` |
+| **UC-03** | Vrácení knihy | `OrderService.returnBook()` → `PATCH /api/v1/orders/{id}/return` |
+| **UC-04** | Admin CRUD katalog (knihy + autoři) | `BookService`, `AuthorService` → `POST/PUT/DELETE /api/v1/books` |
+| **UC-05** | Registrace + login (JWT) | `UserService.register()` → `POST /api/v1/users/register` |
+| **UC-06** | Periodická upomínka 3 dny před termínem | `DueDateReminderScheduler.sendDueDateReminders()` (cron `0 0 8 * * *`) |
 
 ---
 
 ## 4. Design patterns – kde je najít
 
-> **Důležité:** patterny nejsou v balíčku `patterns`, jsou implementovány přirozeně tam, kde dávají smysl.
-
-| Pattern | Kde v kódu | Třída |
+| Pattern | Kde / jak | Třída |
 |---|---|---|
 | **Saga choreography** | Order ↔ Catalog přes Kafka, bez centrálního orchestrátoru | `OrderEventPublisher`, `CatalogKafkaConsumer`, `OrderKafkaConsumer` |
 | **Database-per-Service** | 3 oddělené PostgreSQL DB v docker-compose | `docker/docker-compose.yml` – `postgres-users`, `postgres-catalog`, `postgres-orders` |
-| **API Gateway** | Jediný vstupní bod, reverse proxy + JWT forward | `libraflow-api-gateway/.../gateway/proxy/ReverseProxyController.java` |
-| **CQRS** | PostgreSQL = write side, Elasticsearch = read side | `BookService` (write) + `BookSearchRepository` (read) |
+| **API Gateway** | Jediný vstupní bod, reverse proxy + JWT forward | `ReverseProxyController` |
+| **CQRS (parciální)** | PostgreSQL = write side, Elasticsearch = read side (fulltext) | `BookService` (write) + `BookSearchRepository` (read) |
 | **Cache-Aside** | Hazelcast – načti z DB, ulož do cache, evict při write | `BookService` – `@Cacheable("books")`, `@CacheEvict` |
 | **Circuit Breaker** | Resilience4j – ES indexing + Auth→User volání | `BookService.indexInElasticsearch()`, `UserServiceClient` |
-| **Pessimistic Locking** | `SELECT FOR UPDATE` při dekrementaci kopií knihy | `BookRepository.findByIdForUpdate()` (JPQL `@Lock`) |
-| **Optimistic Locking** | `@Version` na Book entitě | `Book.java` – `@Version private Long version` |
-| **HTTP Interceptor** | Audit log každého requestu (method, URI, status, userId, ms) | `AuditInterceptor.java` + `AuditInterceptorConfig.java` v `libraflow-common` |
-| **Repository + DTO** | Oddělení persistence a prezentační vrstvy | `BookRepository`, `OrderRepository`, `BookDto`, `OrderDto` (všechny služby) |
+| **Optimistic + Pessimistic Locking** | `@Version` (optimistic) + `SELECT FOR UPDATE` (pessimistic) při dekrementaci kopií – ochrana proti oversell (NFR-07) | `Book.java` (`@Version`), `BookRepository.findByIdForUpdate()` |
+| **Interceptor** | Audit log každého requestu (method, URI, status, userId, ms) – NFR-03 | `AuditInterceptor` + `AuditInterceptorConfig` (`libraflow-common`) |
 
 ---
 
@@ -320,198 +246,18 @@ POST /api/v1/orders {"bookId":X,"borrowDays":14}
 
 ---
 
-## 6. Architektura
+## 6. Testování
 
-**Architekturní styl:** Event-driven Microservices + Saga choreography
+Funkční ověření celého systému je v **Postman kolekci**, která slouží jako automatizovaná end-to-end test suite:
 
-```
-┌──────────────────┐
-│   API Gateway    │  :8080   ← klient posílá vše sem
-│  + JWT Resource  │
-└────────┬─────────┘
-         │ (reverse proxy + JWT validace + X-User-Id propagace)
-         ▼
-┌────────────────────────────────────────────────────────────────┐
-│  Auth Server  :9000    User Service :8081   Catalog :8082      │
-│  (JWT issuer)          (PostgreSQL)         (PostgreSQL + ES   │
-│                                              + Hazelcast)      │
-│                                                                │
-│  Order Service :8083   Notification :8084                      │
-│  (PostgreSQL)          (mock e-mail)                           │
-└────────────────────────────────────────────────────────────────┘
-         │             ▲             │              ▲
-         └─────────────┴─── Kafka ───┴──────────────┘
-              (topics: orders, catalog, notifications, users)
-```
+➡️ [`postman/LibraFlow – Testovacia kolekcia v2.json`](postman/LibraFlow%20%E2%80%93%20Testovacia%20kolekcia%20v2.json)
 
-### Moduly
+Kolekce má **17 složek (~90 requestů)** a pokrývá UC-01/03/04/05/06, požadavky FR-05/09/10, security (JWT edge cases, role), Hazelcast cache, Elasticsearch indexaci/vyhledávání a Saga flow (happy path + oba rollback scénáře).
 
-| Modul | Port | Odpovědnost |
-|---|---|---|
-| `libraflow-common` | — | Sdílené DTOs, Kafka eventy, AuditInterceptor, exceptions |
-| `libraflow-api-gateway` | 8080 | Reverse proxy, JWT validace, header forwarding |
-| `libraflow-auth-server` | 9000 | JWT issuer (RS256), JWKS endpoint |
-| `libraflow-user-service` | 8081 | Registrace, identity (UC-05) |
-| `libraflow-catalog-service` | 8082 | CRUD katalog (UC-04), ES fulltext, Hazelcast cache |
-| `libraflow-order-service` | 8083 | Výpůjčky (UC-01, UC-03), scheduler (UC-06) |
-| `libraflow-notification-service` | 8084 | Mock e-mail notifikace (Kafka consumer) |
+Detailní popis jednotlivých scénářů a jejich vzájemných závislostí: [`docs/POSTMAN.md`](docs/POSTMAN.md).
 
-### Kafka topics
+**Důležité pro spuštění:**
 
-| Topic | Producer | Consumer | Eventy |
-|---|---|---|---|
-| `orders` | OrderService, UserService | CatalogService | `BookBorrowRequested`, `BookReturned` |
-| `catalog` | CatalogService | OrderService | `CopiesDecremented`, `BookUnavailable`, `CopiesIncremented` |
-| `notifications` | OrderService | NotificationService | `OrderApproved`, `OrderRejected`, `DueDateApproaching` |
-| `users` | UserService | NotificationService | `UserRegistered` |
-
----
-
-## 7. Demo scénáře (curl – end-to-end)
-
-### Login a získání JWT
-
-```bash
-TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"member","password":"member123"}' | jq -r .accessToken)
-
-ADMIN_TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"admin123"}' | jq -r .accessToken)
-```
-
-### Registrace (UC-05)
-
-```bash
-curl -X POST http://localhost:8080/api/v1/users/register \
-  -H "Content-Type: application/json" \
-  -d '{"username":"alice","email":"alice@example.com","password":"alicepwd123","firstName":"Alice","lastName":"Wonderland"}'
-```
-
-### Fulltext hledání knih – Elasticsearch (UC-04)
-
-```bash
-curl "http://localhost:8080/api/v1/books/search?q=microservices"
-curl "http://localhost:8080/api/v1/books/search?q=java"
-```
-
-### Detail knihy – Hazelcast cache
-
-```bash
-curl http://localhost:8080/api/v1/books/1   # 1. volání → DB + uloží do cache
-curl http://localhost:8080/api/v1/books/1   # 2. volání → z cache (bez SQL v logu)
-```
-
-### Půjčení knihy – spustí Saga + Kafka (UC-01)
-
-```bash
-curl -X POST http://localhost:8080/api/v1/orders \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"bookId": 1, "borrowDays": 14}'
-```
-
-### Vrácení knihy (UC-03)
-
-```bash
-curl -X PATCH http://localhost:8080/api/v1/orders/1/return \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-### Admin – vytvoření knihy (UC-04)
-
-```bash
-curl -X POST http://localhost:8080/api/v1/books \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Effective Java","isbn":"9780134685991","totalCopies":3,"authorIds":[1],"genres":["EDUCATIONAL"]}'
-```
-
-### Výpis mých výpůjček
-
-```bash
-curl http://localhost:8080/api/v1/orders/my \
-  -H "Authorization: Bearer $TOKEN"
-```
-
----
-
-## 8. Struktura repozitáře
-
-```
-libraflow/
-├── pom.xml                              # Parent POM (packaging=pom)
-├── README.md
-├── docker/
-│   ├── docker-compose.yml               # Celý stack: infra + služby
-│   └── Dockerfile                       # Multi-stage build pro všechny služby
-├── docs/
-│   └── ROADMAP.md
-├── libraflow-common/
-│   └── src/main/java/.../common/
-│       ├── dto/                         # Sdílené DTOs (BookDto, OrderDto, UserDto, …)
-│       ├── events/                      # Kafka domain eventy (BookBorrowRequested, CopiesDecremented, …)
-│       ├── exception/                   # LibraFlowException, BookNotFoundException, …
-│       ├── interceptor/                 # ← AuditInterceptor + AuditInterceptorConfig
-│       ├── kafka/                       # KafkaTopics konstanty
-│       ├── model/                       # OrderStatus, Role, Genre enums
-│       ├── rest/                        # GlobalExceptionHandler
-│       └── security/                   # JwtClaimsUtils
-├── libraflow-api-gateway/
-│   └── .../gateway/
-│       ├── proxy/ReverseProxyController.java   # ← Reverse proxy + JWT propagace
-│       └── config/SecurityConfig.java          # ← JWT validace (JWK Set URI)
-├── libraflow-auth-server/
-│   └── .../auth/
-│       ├── rest/AuthController.java            # POST /api/v1/auth/login
-│       ├── rest/JwksController.java            # GET /oauth2/jwks
-│       ├── service/JwtTokenService.java        # ← RS256 JWT issuer
-│       └── client/UserServiceClient.java       # ← Circuit Breaker → UserService
-├── libraflow-user-service/
-│   └── .../user/
-│       ├── service/UserService.java            # UC-05: register (BCrypt)
-│       ├── kafka/UserEventPublisher.java        # ← Kafka producer (UserRegistered)
-│       └── rest/UserController.java
-├── libraflow-catalog-service/
-│   └── .../catalog/
-│       ├── service/BookService.java            # UC-04 + @Cacheable + ES index + Circuit Breaker
-│       ├── service/AuthorService.java
-│       ├── cache/CacheConfig.java              # ← Hazelcast konfigurace
-│       ├── kafka/CatalogKafkaConsumer.java     # ← Kafka consumer (BookBorrowRequested → CopiesDecremented)
-│       ├── kafka/CatalogEventPublisher.java    # ← Kafka producer (CopiesDecremented, BookUnavailable)
-│       ├── search/BookSearchDocument.java      # ← Elasticsearch dokument
-│       ├── search/BookSearchRepository.java    # ← Spring Data ES repository
-│       └── rest/BookController.java            # GET /search → ES, POST/PUT/DELETE → admin only
-├── libraflow-order-service/
-│   └── .../order/
-│       ├── service/OrderService.java           # UC-01 (createOrder), UC-03 (returnBook)
-│       ├── scheduler/DueDateReminderScheduler.java  # ← UC-06 cron job
-│       ├── kafka/OrderKafkaConsumer.java        # ← Kafka consumer (CopiesDecremented → APPROVED)
-│       ├── kafka/OrderEventPublisher.java       # ← Kafka producer (BookBorrowRequested, OrderApproved)
-│       └── rest/OrderController.java
-└── libraflow-notification-service/
-    └── .../notification/
-        ├── kafka/NotificationKafkaConsumer.java # ← Kafka consumer (OrderApproved → mock email)
-        └── service/IdempotencyTracker.java      # Idempotency pro Kafka eventy
-```
-
----
-
-## 9. Tým a commity
-
-| Člen | Role | Moduly | Use Cases | Feature větve |
-|---|---|---|---|---|
-| Č1 | Catalog & Search Owner | `catalog-service` (BookService, ES, Hazelcast, Kafka Saga) | UC-04 | `feature/c1-*` |
-| Č2 | Order & Saga Owner | `order-service`, `notification-service`, Scheduler | UC-01, UC-03, UC-06 | `feature/c2-*` |
-| Č3 | Identity & Platform Owner | `user-service`, `auth-server`, `api-gateway`, Docker | UC-05 | `feature/c3-*` |
-
-### Git workflow
-
-- `main` – produkční větev (tagy `v1.0.0`)
-- `develop` – integrační větev
-- `feature/*` – krátkodobá větev per task, mergována přes MR do `develop`
-
-**Konvence commitů:** `feat(catalog): ...`, `fix(order): ...`, `docs(readme): ...`
-
-Scopy: `common`, `gateway`, `auth`, `user`, `catalog`, `order`, `notification`, `infra`, `docs`
+- Scénáře jsou **sekvenčně provázané** – pozdější requesty používají proměnné (tokeny, `BOOK_ID`, `ORDER_ID`, …) nastavené dřívějšími requesty. Kolekci spouštěj **celou a v pořadí** přes Postman Collection Runner, ne izolovaně. Např. složka `7. SAGA` neprojde, pokud předtím neproběhly složky `2. Autentizácia` a `4. Katalóg`.
+- Vyžaduje **čistý start**: `docker compose down -v && docker compose up --build`, aby seed data a stav DB odpovídaly hodnotám očekávaným v testech.
+- Některé kroky čekají ~4–5 s na **asynchronní propagaci přes Kafku** (Saga). Na pomalejším stroji nebo po cold startu může propagace trvat déle a kontrola stavu objednávky (`APPROVED` / `RETURNED`) občas selže – v takovém případě stačí daný GET request zopakovat.
