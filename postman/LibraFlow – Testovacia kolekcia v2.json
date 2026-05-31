@@ -1,0 +1,4551 @@
+{
+	"info": {
+		"_postman_id": "ed809068-c4d7-41ae-bdab-b0a1552631dd",
+		"name": "LibraFlow – Testovacia kolekcia v2",
+		"description": "",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "49176810",
+		"_collection_link": "https://peter-cer123-1359948.postman.co/workspace/NSS~9895393b-6917-4428-ad0f-36c8608a6c38/collection/49176810-ed809068-c4d7-41ae-bdab-b0a1552631dd?action=share&source=collection_link&creator=49176810"
+	},
+	"item": [
+		{
+			"name": "0. PRE-CHECK – Infraštruktúra a health",
+			"item": [
+				{
+					"name": "0.1 Gateway /actuator/health",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Gateway UP', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/actuator/health",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0.2 Auth Server JWKS endpoint",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('JWKS 200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('JWKS has keys', () => pm.expect(b.keys.length).to.be.above(0));",
+									"pm.test('JWKS kty=RSA', () => pm.expect(b.keys[0].kty).to.eql('RSA'));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{AUTH}}/oauth2/jwks",
+							"host": [
+								"{{AUTH}}"
+							],
+							"path": [
+								"oauth2",
+								"jwks"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0.3 Elasticsearch cluster health",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const b = pm.response.json();",
+									"pm.test('ES green/yellow', () => pm.expect(['green','yellow']).to.include(b.status));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{ES}}/_cluster/health",
+							"host": [
+								"{{ES}}"
+							],
+							"path": [
+								"_cluster",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0.4 User service /actuator/health (8081)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('User service UP', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{USER_S}}/actuator/health",
+							"host": [
+								"{{USER_S}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0.5 Catalog service /actuator/health (8082)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Catalog service UP', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{CATALOG_S}}/actuator/health",
+							"host": [
+								"{{CATALOG_S}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0.6 Order service /actuator/health (8083)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Order service UP', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{ORDER_S}}/actuator/health",
+							"host": [
+								"{{ORDER_S}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0.7 Notification service /actuator/health (8084)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Notification service UP', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{NOTIF_S}}/actuator/health",
+							"host": [
+								"{{NOTIF_S}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "1. UC-05 – Registrácia užívateľov",
+			"item": [
+				{
+					"name": "1.1 Registrácia MEMBER1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Registrácia MEMBER1 → 201', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('USER1_ID', b.id);",
+									"pm.test('username v odpovedi', () => pm.expect(b.username).to.eql(pm.collectionVariables.get('MEMBER1')));",
+									"pm.test('heslo nie je v odpovedi', () => { pm.expect(b.password).to.be.undefined; pm.expect(b.passwordHash).to.be.undefined; });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"{{MEMBER1}}\",\n  \"password\": \"Test1234!\",\n  \"email\": \"{{MEMBER1}}@libraflow.test\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Member\"\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/users/register",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.2 Registrácia MEMBER2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Registrácia MEMBER2 → 201', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('USER2_ID', pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"{{MEMBER2}}\",\n  \"password\": \"Test1234!\",\n  \"email\": \"{{MEMBER2}}@libraflow.test\",\n  \"firstName\": \"Test2\",\n  \"lastName\": \"Member2\"\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/users/register",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.3 Duplicitný username → 409",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Duplicitný username → 409', () => pm.response.to.have.status(409));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"{{MEMBER1}}\",\n  \"password\": \"Test1234!\",\n  \"email\": \"dup_usr@libraflow.test\",\n  \"firstName\": \"Dup\",\n  \"lastName\": \"User\"\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/users/register",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.4 Duplicitný email → 409",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Duplicitný email → 409', () => pm.response.to.have.status(409));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"dupem_test\",\n  \"password\": \"Test1234!\",\n  \"email\": \"{{MEMBER1}}@libraflow.test\",\n  \"firstName\": \"Dup\",\n  \"lastName\": \"Email\"\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/users/register",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.5 Prázdne polia → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Prázdne polia → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"username\":\"\",\"password\":\"\",\"email\":\"\",\"firstName\":\"\",\"lastName\":\"\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/users/register",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.6 Neplatný email formát → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Neplatný email → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"validuser_t\",\n  \"password\": \"Test1234!\",\n  \"email\": \"not-an-email-address\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\"\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/users/register",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.7 Krátky username (2 znaky) → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Krátky username → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"ab\",\n  \"password\": \"Test1234!\",\n  \"email\": \"short_t@libraflow.test\",\n  \"firstName\": \"Short\",\n  \"lastName\": \"Name\"\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/users/register",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.8 Krátke heslo (5 znakov) → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Krátke heslo → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"pwt_test\",\n  \"password\": \"short\",\n  \"email\": \"pwt_t@libraflow.test\",\n  \"firstName\": \"Pwd\",\n  \"lastName\": \"Test\"\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/users/register",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Autentizácia – JWT tokeny",
+			"item": [
+				{
+					"name": "2.1 Login admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Admin login → 200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('ADMIN_TOKEN', b.accessToken);",
+									"pm.test('accessToken present', () => pm.expect(b.accessToken).to.not.be.empty);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"username\":\"admin\",\"password\":\"admin123\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/auth/login",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.2 Login seed member",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Seed member login → 200', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('SEED_MEMBER_TOKEN', pm.response.json().accessToken);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"username\":\"member\",\"password\":\"member123\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/auth/login",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.3 Login MEMBER1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER1 login → 200', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('MEMBER_TOKEN', pm.response.json().accessToken);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"username\":\"{{MEMBER1}}\",\"password\":\"Test1234!\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/auth/login",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.4 Login MEMBER2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER2 login → 200', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('MEMBER2_TOKEN', pm.response.json().accessToken);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"username\":\"{{MEMBER2}}\",\"password\":\"Test1234!\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/auth/login",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.5 Zlé heslo → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Zlé heslo → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"username\":\"admin\",\"password\":\"wrongpassword\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/auth/login",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.6 Neexistujúci user → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Neexistujúci user → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"username\":\"ghost_user_xyz_9999\",\"password\":\"whatever\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/auth/login",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.7 Prázdny username+password → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Prázdny login → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"username\":\"\",\"password\":\"\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/auth/login",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. UC-04 – Autori: CRUD + bezpečnosť",
+			"item": [
+				{
+					"name": "3.1 GET /api/v1/authors (verejný)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET authors → 200', () => pm.response.to.have.status(200));",
+									"pm.test('min. 7 seed autorov', () => pm.expect(pm.response.json().length).to.be.at.least(7));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/authors",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.2 Admin – vytvorenie autora Frank Herbert",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Create author → 201', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('AUTHOR_ID', b.id);",
+									"pm.test('firstName=Frank', () => pm.expect(b.firstName).to.eql('Frank'));",
+									"pm.test('lastName=Herbert', () => pm.expect(b.lastName).to.eql('Herbert'));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"firstName\":\"Frank\",\"lastName\":\"Herbert\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/authors",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.3 Admin – vytvorenie autora Isaac Asimov",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Create author Asimov → 201', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('AUTHOR2_ID', pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"firstName\":\"Isaac\",\"lastName\":\"Asimov\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/authors",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.4 Admin – vytvorenie autora pre delete test",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Create delete-test author → 201', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('AUTHOR_DEL_ID', pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"firstName\":\"Delete\",\"lastName\":\"TestAuthor\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/authors",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.5 GET author by ID (verejný)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET author → 200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('firstName=Frank', () => pm.expect(b.firstName).to.eql('Frank'));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/authors/{{AUTHOR_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors",
+								"{{AUTHOR_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.6 Neexistujúci autor → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Neexist. autor → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/authors/999999",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors",
+								"999999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.7 MEMBER nesmie vytvoriť autora → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER create author → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"firstName\":\"Hack\",\"lastName\":\"Author\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/authors",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.8 Anonymný nesmie vytvoriť autora → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Anon create author → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"firstName\":\"Anon\",\"lastName\":\"Author\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/authors",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.9 Admin – prázdne meno autora → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Prázdne meno → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"firstName\":\"\",\"lastName\":\"\"}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/authors",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.10 MEMBER nesmie zmazať autora → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER delete author → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/authors/{{AUTHOR_DEL_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors",
+								"{{AUTHOR_DEL_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.11 Anonymný nesmie zmazať autora → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Anon delete author → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/authors/{{AUTHOR_DEL_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors",
+								"{{AUTHOR_DEL_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.12 Admin – zmazanie autora bez kníh → 204",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Admin DELETE author → 204', () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/authors/{{AUTHOR_DEL_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors",
+								"{{AUTHOR_DEL_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.13 GET zmazaného autora → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET deleted author → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/authors/{{AUTHOR_DEL_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors",
+								"{{AUTHOR_DEL_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.14 Admin – zmazanie neexistujúceho autora → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('DELETE nonexist. author → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/authors/999999",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"authors",
+								"999999"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. UC-04 – Správa katalógu kníh (CRUD + validácia)",
+			"item": [
+				{
+					"name": "4.1 Admin – vytvorenie knihy Dune (6 kópií)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Create Dune → 201', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('BOOK_ID', b.id);",
+									"pm.test('totalCopies=6', () => pm.expect(b.totalCopies).to.eql(6));",
+									"pm.test('availableCopies=6', () => pm.expect(b.availableCopies).to.eql(6));",
+									"pm.test('authors present', () => pm.expect(b.authors.length).to.be.above(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Dune\",\n  \"isbn\": \"{{ISBN1}}\",\n  \"description\": \"Epic science fiction about the desert planet Arrakis.\",\n  \"publishedDate\": \"1965-08-01\",\n  \"totalCopies\": 6,\n  \"genres\": [\"SCIENCE_FICTION\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.2 Admin – kniha s 0 kopiami (Saga Rollback A)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Create 0-copies book → 201', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('BOOK_ZERO_ID', b.id);",
+									"pm.test('availableCopies=0', () => pm.expect(b.availableCopies).to.eql(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Unavailable Book\",\n  \"isbn\": \"{{ISBN2}}\",\n  \"description\": \"Test book with 0 copies – pre Saga Rollback test.\",\n  \"publishedDate\": \"2020-01-01\",\n  \"totalCopies\": 0,\n  \"genres\": [\"OTHER\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.3 Admin – aktualizácia knihy (PUT)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Update book → 200', () => pm.response.to.have.status(200));",
+									"pm.test('title updated', () => pm.expect(pm.response.json().title).to.eql('Dune (Updated)'));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Dune (Updated)\",\n  \"isbn\": \"{{ISBN1}}\",\n  \"description\": \"Updated description for testing for book about planet Arrakis..\",\n  \"publishedDate\": \"1965-08-01\",\n  \"totalCopies\": 6,\n  \"genres\": [\"SCIENCE_FICTION\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.4 MEMBER nesmie vytvoriť knihu → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER create book → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Hack\",\n  \"isbn\": \"{{ISBN_HACK}}\",\n  \"description\": \"x\",\n  \"publishedDate\": \"2020-01-01\",\n  \"totalCopies\": 1,\n  \"genres\": [\"OTHER\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.5 Anonymný nesmie vytvoriť knihu → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Anon create book → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Anon\",\n  \"isbn\": \"{{ISBN_HACK}}\",\n  \"description\": \"x\",\n  \"publishedDate\": \"2020-01-01\",\n  \"totalCopies\": 1,\n  \"genres\": [\"OTHER\"],\n  \"authorIds\": [1]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.6 Duplicitné ISBN → 409",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Duplicitné ISBN → 409', () => pm.response.to.have.status(409));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Dune Copy\",\n  \"isbn\": \"{{ISBN1}}\",\n  \"description\": \"dup\",\n  \"publishedDate\": \"1965-08-01\",\n  \"totalCopies\": 1,\n  \"genres\": [\"SCIENCE_FICTION\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.7 Neplatný ISBN (3 číslice) → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Neplatný ISBN → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Bad ISBN\",\n  \"isbn\": \"123\",\n  \"description\": \"x\",\n  \"publishedDate\": \"2020-01-01\",\n  \"totalCopies\": 1,\n  \"genres\": [\"OTHER\"],\n  \"authorIds\": [1]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.8 Neexistujúci authorId → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Neexist. authorId → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Bad Author Book\",\n  \"isbn\": \"{{ISBN4}}\",\n  \"description\": \"x\",\n  \"publishedDate\": \"2020-01-01\",\n  \"totalCopies\": 1,\n  \"genres\": [\"OTHER\"],\n  \"authorIds\": [999999]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.9 MEMBER nesmie aktualizovať knihu → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER update book → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Hack\",\n  \"isbn\": \"{{ISBN1}}\",\n  \"description\": \"x\",\n  \"publishedDate\": \"1965-08-01\",\n  \"totalCopies\": 6,\n  \"genres\": [\"SCIENCE_FICTION\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.10 MEMBER nesmie zmazať knihu → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER delete book → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.11 Update neexistujúcej knihy → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Update nonexist. book → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Ghost\",\n  \"isbn\": \"{{ISBN_HACK}}\",\n  \"description\": \"x\",\n  \"publishedDate\": \"2020-01-01\",\n  \"totalCopies\": 1,\n  \"genres\": [\"OTHER\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books/999999",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"999999"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Čítanie katalógu – verejné endpointy + seed dáta",
+			"item": [
+				{
+					"name": "5.1 GET /api/v1/books (verejný)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET books → 200', () => pm.response.to.have.status(200));",
+									"pm.test('min. 10 kníh', () => pm.expect(pm.response.json().length).to.be.at.least(10));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5.2 GET book detail – Dune (verejný)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET book detail → 200', () => pm.response.to.have.status(200));",
+									"pm.test('isbn match', () => pm.expect(pm.response.json().isbn).to.eql(pm.collectionVariables.get('ISBN1')));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5.3 GET neexistujúca kniha → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Neexist. kniha → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/999999",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"999999"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. Elasticsearch vyhľadávanie + Hazelcast cache",
+			"item": [
+				{
+					"name": "6.1 ES search – 'Dune' (titul)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('ES search Dune → 200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('totalElements > 0', () => pm.expect(b.totalElements).to.be.above(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/search?q=Dune",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "Dune"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.3 ES search – 'arrakis' (fulltext description)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('ES arrakis → 200', () => pm.response.to.have.status(200));",
+									"pm.test('totalElements > 0', () => pm.expect(pm.response.json().totalElements).to.be.above(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/search?q=arrakis",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "arrakis"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.4 ES search – '1984' (seed kniha)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('ES 1984 nájdená', () => pm.expect(pm.response.json().totalElements).to.be.above(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/search?q=1984",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "1984"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.5 ES search – 'Orwell' (author name)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('ES Orwell nájdený', () => pm.expect(pm.response.json().totalElements).to.be.above(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/search?q=Orwell",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "Orwell"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.6 ES search – prázdna odpoveď (neexistujúci text)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('ES 0 výsledkov pre neznámy text', () => pm.expect(pm.response.json().totalElements).to.eql(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/search?q=xyzzy_neexistuje_9999",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "xyzzy_neexistuje_9999"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.7 ES search – paginácia (page=0&size=2)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Paginácia content ≤ 2', () => pm.expect(pm.response.json().content.length).to.be.at.most(2));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/search?q=the&page=0&size=2",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "the"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.8 Hazelcast – 2. volanie 'Dune' (cache HIT)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Cache HIT Dune → 200', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/search?q=Dune",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "Dune"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6.9 Hazelcast – cache EVICT po admin PUT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Admin PUT → cache EVICT → 200', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Dune\",\n  \"isbn\": \"{{ISBN1}}\",\n  \"description\": \"Cache eviction test.\",\n  \"publishedDate\": \"1965-08-01\",\n  \"totalCopies\": 6,\n  \"genres\": [\"SCIENCE_FICTION\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "7. UC-01 – SAGA: Úspešná výpůjčka (Happy Path)",
+			"item": [
+				{
+					"name": "7.1 POST /orders – výpůjčka Dune (borrowDays=7)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('POST orders → 201', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('ORDER_ID', b.id);",
+									"pm.test('Initial status=PENDING', () => pm.expect(b.status).to.eql('PENDING'));",
+									"pm.test('dueDate nastavený', () => pm.expect(b.dueDate).to.not.be.null);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":7}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7.2 GET order – stav po propagácii (APPROVED) [čakaj ~4s]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET order → 200', () => pm.response.to.have.status(200));",
+									"pm.test('Saga: status=APPROVED', () => pm.expect(pm.response.json().status).to.eql('APPROVED'));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.sendRequest('https://postman-echo.com/delay/4', function (err, res) {",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/{{ORDER_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"{{ORDER_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7.3 GET book – availableCopies dekrementované (6→5)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('availableCopies=5', () => pm.expect(pm.response.json().availableCopies).to.eql(5));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "8. UC-01 – SAGA Rollback A: Kniha bez kópií",
+			"item": [
+				{
+					"name": "8.1 POST /orders – kniha s 0 kopiami → 201 PENDING",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('POST 0-copies order → 201', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('ORDER_REJECTED_ID', pm.response.json().id);",
+									"pm.test('Initial status=PENDING', () => pm.expect(pm.response.json().status).to.eql('PENDING'));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ZERO_ID}},\"borrowDays\":7}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8.2 GET order – REJECTED [čakaj ~4s]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Saga Rollback A: REJECTED', () => pm.expect(pm.response.json().status).to.eql('REJECTED'));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.sendRequest('https://postman-echo.com/delay/4', function (err, res) {",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/{{ORDER_REJECTED_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"{{ORDER_REJECTED_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8.3 GET book – availableCopies ostalo 0",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('availableCopies=0', () => pm.expect(pm.response.json().availableCopies).to.eql(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ZERO_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ZERO_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8.4 GET Dune – copies nezmenené (stále 5)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Dune availableCopies=5 (netknuté)', () => pm.expect(pm.response.json().availableCopies).to.eql(5));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "9. UC-01 – SAGA Rollback B: Neexistujúca kniha",
+			"item": [
+				{
+					"name": "9.1 POST /orders – neexistujúca kniha (bookId=999999)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('POST nonexist. book → 201 PENDING', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('ORDER_ROLLBACKB_ID', pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":999999,\"borrowDays\":7}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "9.2 GET order – REJECTED (Book not found) [čakaj ~4s]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Saga Rollback B: REJECTED', () => pm.expect(pm.response.json().status).to.eql('REJECTED'));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.sendRequest('https://postman-echo.com/delay/4', function (err, res) {",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/{{ORDER_ROLLBACKB_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"{{ORDER_ROLLBACKB_ID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "10. FR-05 – Limit 5 aktívnych výpůjček",
+			"item": [
+				{
+					"name": "10.1 FR-05 – výpůjčka 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Order 2 → 201', () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":7}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10.2 FR-05 – výpůjčka 3",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Order 3 → 201', () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":7}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10.3 FR-05 – výpůjčka 4",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Order 4 → 201', () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":7}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10.4 FR-05 – výpůjčka 5 (posledná povolená)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Order 5 → 201', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('ORDER5_ID', pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":14}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10.5 FR-05 – 6. výpůjčka prekračuje limit → 422",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('6. výpůjčka → 422', () => pm.response.to.have.status(422));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":7}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10.6 FR-05 – MEMBER2 nie je limitovaný → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER2 prvá výpůjčka → 201', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('MEMBER2_ORDER_ID', pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER2_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":3}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "11. Validácia vstupov – objednávky",
+			"item": [
+				{
+					"name": "11.1 POST /orders bez autentizácie → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('POST orders bez tokenu → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":7}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11.2 borrowDays=0 (min=1) → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('borrowDays=0 → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER2_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":0}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11.3 borrowDays=31 (max=30) → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('borrowDays=31 → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER2_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bookId\":{{BOOK_ID}},\"borrowDays\":31}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11.4 Chýbajúci bookId (@NotNull) → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Chýbajúci bookId → 400', () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER2_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"borrowDays\":7}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11.5 GET /orders/999999 (neexistujúci) → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET nonexist. order → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/999999",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"999999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11.6 PATCH /orders/999999/return → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Return nonexist. order → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/999999/return",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"999999",
+								"return"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "12. UC-03 – Vrátenie knihy",
+			"item": [
+				{
+					"name": "12.1 GET book – availableCopies pred vrátením",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET book → 200', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('AVAIL_BEFORE', pm.response.json().availableCopies);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12.2 UC-03 – Vrátenie ORDER_ID (MEMBER1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('PATCH return → 200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('status=RETURNED', () => pm.expect(b.status).to.eql('RETURNED'));",
+									"pm.test('returnDate nastavený', () => pm.expect(b.returnDate).to.not.be.null);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/{{ORDER_ID}}/return",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"{{ORDER_ID}}",
+								"return"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12.3 GET book – availableCopies inkrementované [čakaj ~5s]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const avail = pm.response.json().availableCopies;",
+									"const before = parseInt(pm.collectionVariables.get('AVAIL_BEFORE'));",
+									"pm.test('availableCopies inkrementovalo', () => pm.expect(avail).to.be.above(before));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.sendRequest('https://postman-echo.com/delay/5', function (err, res) {",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12.4 Dvojité vrátenie → 409",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Dvojité vrátenie → 409', () => pm.response.to.have.status(409));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/{{ORDER_ID}}/return",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"{{ORDER_ID}}",
+								"return"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12.5 MEMBER2 nesmie vrátiť výpůjčku MEMBER1 → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER2 return MEMBER1 order → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER2_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/{{ORDER5_ID}}/return",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"{{ORDER5_ID}}",
+								"return"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12.6 Admin nesmie vrátiť cudziu výpůjčku → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Admin return member order → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/{{ORDER5_ID}}/return",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"{{ORDER5_ID}}",
+								"return"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12.7 MEMBER1 vráti vlastný ORDER5 → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER1 return own ORDER5 → 200', () => pm.response.to.have.status(200));",
+									"pm.test('ORDER5 status=RETURNED', () => pm.expect(pm.response.json().status).to.eql('RETURNED'));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/{{ORDER5_ID}}/return",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"{{ORDER5_ID}}",
+								"return"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "13. FR-09 / FR-10 – História výpůjček + izolovaný pohľad",
+			"item": [
+				{
+					"name": "13.1 FR-09 – MEMBER1 vidí vlastnú históriu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET /orders/my → 200', () => pm.response.to.have.status(200));",
+									"pm.test('MEMBER1 má min. 5 výpůjček', () => pm.expect(pm.response.json().length).to.be.at.least(5));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/my",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"my"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13.2 FR-09 – MEMBER2 vidí len vlastné výpůjčky",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET /orders/my (MEMBER2) → 200', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER2_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/my",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"my"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13.3 FR-10 – ADMIN vidí všetky výpůjčky",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Admin GET /orders → 200', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13.4 FR-10 – MEMBER nesmie vidieť všetky výpůjčky → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER GET all orders → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13.5 FR-10 – Anonymný nesmie vidieť objednávky → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Anon GET all orders → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "14. Bezpečnosť – JWT edge cases",
+			"item": [
+				{
+					"name": "14.1 Bez tokenu → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('No token /orders/my → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/my",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"my"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "14.2 Neplatný JWT (plain text) → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Invalid JWT → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer this.is.not.a.valid.jwt"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/my",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"my"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "14.3 Poškodený JWT (truncated base64) → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Truncated JWT → 401', () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer eyJhbGciOiJSUzI1NiJ9.truncated"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders/my",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders",
+								"my"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "14.4 MEMBER nesmie pristúpiť k admin endpointu → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('MEMBER admin endpoint → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{MEMBER_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/orders",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "14.5 Seed MEMBER nesmie vytvoriť knihu → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Seed MEMBER create book → 403', () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{SEED_MEMBER_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"SeedHack\",\n  \"isbn\": \"{{ISBN_HACK}}\",\n  \"description\": \"x\",\n  \"publishedDate\": \"2020-01-01\",\n  \"totalCopies\": 1,\n  \"genres\": [\"OTHER\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "15. UC-04 – Zmazanie knihy + Kafka BookDeleted",
+			"item": [
+				{
+					"name": "15.1 Admin – vytvorenie knihy pre delete",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Create delete-book → 201', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('BOOK_DEL_ID', pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Delete Me\",\n  \"isbn\": \"{{ISBN3}}\",\n  \"description\": \"To be deleted.\",\n  \"publishedDate\": \"2020-01-01\",\n  \"totalCopies\": 1,\n  \"genres\": [\"OTHER\"],\n  \"authorIds\": [{{AUTHOR_ID}}]\n}"
+						},
+						"url": {
+							"raw": "{{GW}}/api/v1/books",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "15.2 Admin – zmazanie knihy → 204",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Admin DELETE book → 204', () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_DEL_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_DEL_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "15.3 GET zmazanej knihy → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET deleted book → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_DEL_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_DEL_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "15.4 Admin – zmazanie neexistujúcej knihy → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('DELETE nonexist. book → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/999999",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"999999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "15.5 ES – zmazaná kniha nie je v indexe",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('ES: deleted book not found', () => pm.expect(pm.response.json().found).to.be.false);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{ES}}/books/_doc/{{BOOK_DEL_ID}}",
+							"host": [
+								"{{ES}}"
+							],
+							"path": [
+								"books",
+								"_doc",
+								"{{BOOK_DEL_ID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "16. Elasticsearch – priame overenie indexácie",
+			"item": [
+				{
+					"name": "16.1 ES index 'books' existuje",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('ES index books → 200', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{ES}}/books",
+							"host": [
+								"{{ES}}"
+							],
+							"path": [
+								"books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "16.2 ES – celkový počet dokumentov",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('ES count > 0', () => pm.expect(pm.response.json().count).to.be.above(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{ES}}/books/_count",
+							"host": [
+								"{{ES}}"
+							],
+							"path": [
+								"books",
+								"_count"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "16.3 ES – seed '1984' v indexe",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('ES 1984 nájdená', () => pm.expect(pm.response.json().hits.total.value).to.be.above(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{ES}}/books/_search?q=title:1984",
+							"host": [
+								"{{ES}}"
+							],
+							"path": [
+								"books",
+								"_search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "title:1984"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "16.4 ES – dokument Dune existuje",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const b = pm.response.json();",
+									"pm.test('ES Dune indexed', () => pm.expect(b.found).to.be.true);",
+									"pm.test('availableCopies field present', () => pm.expect(b._source.availableCopies).to.be.at.least(0));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{ES}}/books/_doc/{{BOOK_ID}}",
+							"host": [
+								"{{ES}}"
+							],
+							"path": [
+								"books",
+								"_doc",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "16.5 ES vs PostgreSQL – sync availableCopies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET book from PG → 200', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('PG_AVAIL', pm.response.json().availableCopies);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GW}}/api/v1/books/{{BOOK_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"books",
+								"{{BOOK_ID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "17. User service – endpointy",
+			"item": [
+				{
+					"name": "17.1 Admin – GET user by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Admin GET user by ID → 200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('username match', () => pm.expect(b.username).to.eql(pm.collectionVariables.get('MEMBER1')));",
+									"pm.test('password nie je v odpovedi', () => { pm.expect(b.password).to.be.undefined; pm.expect(b.passwordHash).to.be.undefined; });"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/users/{{USER1_ID}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"{{USER1_ID}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "17.2 Admin – GET user by username",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('GET by username → 200', () => pm.response.to.have.status(200));",
+									"pm.test('username match', () => pm.expect(pm.response.json().username).to.eql(pm.collectionVariables.get('MEMBER1')));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/users/by-username/{{MEMBER1}}",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"by-username",
+								"{{MEMBER1}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "17.3 GET neexistujúci user by username → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Nonexist. user by-username → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/users/by-username/ghost_nobody_xyz_9999",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"by-username",
+								"ghost_nobody_xyz_9999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "17.4 GET neexistujúci user by ID → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Nonexist. user by ID → 404', () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{GW}}/api/v1/users/999999",
+							"host": [
+								"{{GW}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"999999"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "GW",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "AUTH",
+			"value": "http://localhost:9000"
+		},
+		{
+			"key": "ES",
+			"value": "http://localhost:9200"
+		},
+		{
+			"key": "RUN_ID",
+			"value": "{{$timestamp}}"
+		},
+		{
+			"key": "ADMIN_TOKEN",
+			"value": ""
+		},
+		{
+			"key": "MEMBER_TOKEN",
+			"value": ""
+		},
+		{
+			"key": "MEMBER2_TOKEN",
+			"value": ""
+		},
+		{
+			"key": "SEED_MEMBER_TOKEN",
+			"value": ""
+		},
+		{
+			"key": "USER1_ID",
+			"value": ""
+		},
+		{
+			"key": "USER2_ID",
+			"value": ""
+		},
+		{
+			"key": "AUTHOR_ID",
+			"value": ""
+		},
+		{
+			"key": "AUTHOR2_ID",
+			"value": ""
+		},
+		{
+			"key": "AUTHOR_DEL_ID",
+			"value": ""
+		},
+		{
+			"key": "BOOK_ID",
+			"value": ""
+		},
+		{
+			"key": "BOOK_ZERO_ID",
+			"value": ""
+		},
+		{
+			"key": "BOOK_DEL_ID",
+			"value": ""
+		},
+		{
+			"key": "ORDER_ID",
+			"value": ""
+		},
+		{
+			"key": "ORDER_REJECTED_ID",
+			"value": ""
+		},
+		{
+			"key": "ORDER_ROLLBACKB_ID",
+			"value": ""
+		},
+		{
+			"key": "ORDER5_ID",
+			"value": ""
+		},
+		{
+			"key": "MEMBER2_ORDER_ID",
+			"value": ""
+		},
+		{
+			"key": "MEMBER1",
+			"value": "mbr_test_a"
+		},
+		{
+			"key": "MEMBER2",
+			"value": "mbr_test_b"
+		},
+		{
+			"key": "ISBN1",
+			"value": "9780011111111"
+		},
+		{
+			"key": "ISBN2",
+			"value": "9780111111111"
+		},
+		{
+			"key": "ISBN3",
+			"value": "9780211111111"
+		},
+		{
+			"key": "ISBN4",
+			"value": "9780311111111"
+		},
+		{
+			"key": "ISBN_HACK",
+			"value": "9789999999993"
+		},
+		{
+			"key": "USER_S",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "CATALOG_S",
+			"value": "http://localhost:8082"
+		},
+		{
+			"key": "ORDER_S",
+			"value": "http://localhost:8083"
+		},
+		{
+			"key": "NOTIF_S",
+			"value": "http://localhost:8084"
+		},
+		{
+			"key": "AVAIL_BEFORE",
+			"value": ""
+		},
+		{
+			"key": "PG_AVAIL",
+			"value": ""
+		}
+	]
+}
