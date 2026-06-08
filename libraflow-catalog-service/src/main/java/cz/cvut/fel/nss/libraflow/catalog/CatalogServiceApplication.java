@@ -8,12 +8,12 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.kafka.annotation.EnableKafka;
 
 /**
- * CatalogService - kompletně oddělená Bounded Context pro správu katalogu.
+ * CatalogService - a completely isolated Bounded Context for catalog management.
  * <ul>
- *   <li>JPA repositories: book/author CRUD v PostgreSQL</li>
- *   <li>Elasticsearch repositories: fulltext search read model (CQRS pattern)</li>
- *   <li>Hazelcast: cache search results (Cache-Aside pattern)</li>
- *   <li>Kafka: producer (catalog topic) + consumer (orders topic) = Saga participant</li>
+ * <li>JPA repositories: book/author CRUD operations in PostgreSQL</li>
+ * <li>Elasticsearch repositories: full-text search read model (CQRS pattern)</li>
+ * <li>Hazelcast: caching search results (Cache-Aside pattern)</li>
+ * <li>Kafka: producer (catalog topic) + consumer (orders topic) = Saga participant</li>
  * </ul>
  */
 @SpringBootApplication

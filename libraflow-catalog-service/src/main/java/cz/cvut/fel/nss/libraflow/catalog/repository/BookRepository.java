@@ -18,8 +18,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     Optional<Book> findByIsbn(String isbn);
 
     /**
-     * Pesimistický zámek pro Saga participant - když dvě concurrent výpůjčky cílí na poslední kus.
-     * Kombinováno s @Version (optimistic) pro double-safety.
+     * Pessimistic lock for Saga participant - when two concurrent borrows target the last copy.
+     * Combined with @Version (optimistic) for double-safety.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Book b WHERE b.id = :id")

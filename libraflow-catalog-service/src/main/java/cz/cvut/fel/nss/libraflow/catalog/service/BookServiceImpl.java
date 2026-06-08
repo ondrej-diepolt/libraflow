@@ -31,10 +31,10 @@ import java.util.Optional;
 /**
  * BookService - business logic for book management (UC-04).
  * <ul>
- *   <li>CRUD in PostgreSQL (write side - CQRS pattern)</li>
- *   <li>Sync so search indexom cez {@link SearchClient} (read side) — nezávislé od technológie</li>
- *   <li>Hazelcast cache for book detail + search results</li>
- *   <li>Kafka producer for destructive operations (BookDeleted)</li>
+ * <li>CRUD operations in PostgreSQL (Write Side - CQRS pattern)</li>
+ * <li>Synchronization with search index via {@link SearchClient} (Read Side) - technology independent</li>
+ * <li>Hazelcast cache for book details and search results</li>
+ * <li>Kafka producer for destructive operations (e.g., BookDeleted event)</li>
  * </ul>
  */
 @Service
@@ -62,7 +62,12 @@ public class BookServiceImpl implements BookService {
 
     /**
      * Admin creates a book entity from {@link BookCreateDto}.
-     * <p>Operácia: PostgreSQL persist → search index → invalidate search cache.</p>
+     * <p>Operation steps:</p>
+     * <ul>
+     * <li>Persist to PostgreSQL</li>
+     * <li>Sync with search index</li>
+     * <li>Invalidate search cache</li>
+     * </ul>
      */
     @Transactional
     @Caching(evict = {
@@ -89,7 +94,7 @@ public class BookServiceImpl implements BookService {
     }
 
     /**
-     * UC-04 (update): admin upraví knihu.
+     * UC-04 (update): Admin modifies an existing book.
      */
     @Transactional
     @Caching(evict = {
@@ -117,7 +122,7 @@ public class BookServiceImpl implements BookService {
     }
 
     /**
-     * UC-04 (delete).
+     * UC-04 (delete): Admin deletes a book.
      */
     @Transactional
     @Caching(evict = {
@@ -147,7 +152,7 @@ public class BookServiceImpl implements BookService {
     }
 
     /**
-     * Reindexuje knihu po Kafka udalostiach (napr. zmena availableCopies).
+     * Reindexes a book after Kafka events (e.g., change in availableCopies).
      */
     @Transactional(readOnly = true)
     public void reindex(Long bookId) {
@@ -178,8 +183,8 @@ public class BookServiceImpl implements BookService {
     }
 
     /**
-     * Fulltextové vyhľadávanie (FR-03).
-     * Návratový typ {@link SearchResultDto} je nezávislý od vyhľadávacej technológie.
+     * Full-text search (FR-03).
+     * The return type {@link SearchResultDto} is independent of the underlying search technology.
      */
     @Transactional(readOnly = true)
     @Cacheable(value = CacheConfig.SEARCH_RESULTS_CACHE, key = "#q + '_' + #page + '_' + #size")

@@ -21,18 +21,18 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Seed data inicializátor pre CatalogService.
+ * Seed data initializer for CatalogService.
  *
- * <p><b>Čo robí:</b></p>
+ * <p><b>What it does:</b></p>
  * <ol>
- *   <li>Ak je DB prázdna, vytvorí základných autorov a knihy
- *       (idempotentné – beží len raz pri prvom spustení).</li>
- *   <li>Pri každom štarte re-indexuje všetky knihy z PostgreSQL
- *       do Elasticsearch – rieši situáciu keď ES kontajner
- *       reštartuje a stratí index.</li>
+ * <li>If the DB is empty, it creates basic authors and books
+ * (idempotent - runs only once on the first startup).</li>
+ * <li>On every startup, it re-indexes all books from PostgreSQL
+ * into Elasticsearch - resolves the situation when the ES container
+ * restarts and loses its index.</li>
  * </ol>
  *
- * <p>Seed dáta: 7 autorov, 8 kníh (rovnaké ako pôvodný data.sql).</p>
+ * <p>Seed data: 7 authors, 8 books (same as the original data.sql).</p>
  */
 @Component
 public class DataInitializer implements ApplicationRunner {
@@ -62,7 +62,7 @@ public class DataInitializer implements ApplicationRunner {
     }
 
     // -------------------------------------------------------------------------
-    // Seed DB (len ak prázdna)
+    // Seed DB (only if empty)
     // -------------------------------------------------------------------------
 
     private void seedIfEmpty() {
@@ -72,7 +72,7 @@ public class DataInitializer implements ApplicationRunner {
         }
         log.info("DataInitializer: seeding authors and books...");
 
-        // --- Autori ---
+        // --- Authors ---
         Map<String, Author> authors = saveAuthors(List.of(
                 new Author("George",    "Orwell"),
                 new Author("J.R.R.",    "Tolkien"),
@@ -83,7 +83,7 @@ public class DataInitializer implements ApplicationRunner {
                 new Author("Karel",     "Čapek")
         ));
 
-        // --- Knihy ---
+        // --- Books ---
         saveBook("1984",
                 "9780451524935",
                 "Dystopian novel about totalitarianism",
@@ -146,7 +146,7 @@ public class DataInitializer implements ApplicationRunner {
 
     private Map<String, Author> saveAuthors(List<Author> authors) {
         List<Author> saved = authorRepository.saveAll(authors);
-        // Keyed by lastName pre jednoduchý lookup
+        // Keyed by lastName for easy lookup
         return saved.stream().collect(Collectors.toMap(Author::getLastName, Function.identity()));
     }
 
@@ -164,7 +164,7 @@ public class DataInitializer implements ApplicationRunner {
     }
 
     // -------------------------------------------------------------------------
-    // Elasticsearch re-index (vždy pri štarte)
+    // Elasticsearch re-index (always on startup)
     // -------------------------------------------------------------------------
 
     private void reindexElasticsearch() {
@@ -177,7 +177,7 @@ public class DataInitializer implements ApplicationRunner {
             searchRepository.saveAll(docs);
             log.info("DataInitializer: indexed {} books to Elasticsearch", docs.size());
         } catch (Exception ex) {
-            // Elasticsearch nemusí byť ešte ready pri štarte – nie je fatálne
+            // Elasticsearch might not be ready yet on startup - not fatal
             log.warn("DataInitializer: ES re-index failed (ES may not be ready yet): {}", ex.getMessage());
         }
     }
