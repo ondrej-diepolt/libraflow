@@ -14,6 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Scheduled job that publishes {@link DueDateApproaching} events for orders
+ * whose due date falls within the configured reminder window.
+ * <p>Depends on {@link OrderEventPublisher} (interface) so the messaging
+ * backend can be swapped without changes here.</p>
+ */
 @Component
 public class DueDateReminderScheduler {
     private static final Logger log = LoggerFactory.getLogger(DueDateReminderScheduler.class);
@@ -21,6 +27,7 @@ public class DueDateReminderScheduler {
     private final OrderRepository orderRepository;
     private final OrderEventPublisher publisher;
 
+    /** Number of days before the due date at which the reminder is sent. */
     @Value("${libraflow.scheduler.reminder-days-before:3}")
     private int reminderDaysBefore;
 
@@ -29,6 +36,10 @@ public class DueDateReminderScheduler {
         this.publisher = publisher;
     }
 
+    /**
+     * Runs on the configured cron schedule and publishes a reminder event
+     * for each order whose due date equals {@code today + reminderDaysBefore}.
+     */
     @Scheduled(cron = "${libraflow.scheduler.reminder-cron:0 0 8 * * *}")
     @Transactional
     public void sendDueDateReminders() {
