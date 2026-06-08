@@ -2,13 +2,13 @@ package cz.cvut.fel.nss.libraflow.catalog.service;
 
 import cz.cvut.fel.nss.libraflow.catalog.cache.CacheConfig;
 import cz.cvut.fel.nss.libraflow.catalog.kafka.CatalogEventPublisher;
+import cz.cvut.fel.nss.libraflow.catalog.mapper.BookMapper;
 import cz.cvut.fel.nss.libraflow.catalog.model.Author;
 import cz.cvut.fel.nss.libraflow.catalog.model.Book;
 import cz.cvut.fel.nss.libraflow.catalog.repository.AuthorRepository;
 import cz.cvut.fel.nss.libraflow.catalog.repository.BookRepository;
 import cz.cvut.fel.nss.libraflow.catalog.search.BookSearchDocument;
 import cz.cvut.fel.nss.libraflow.catalog.search.BookSearchRepository;
-import cz.cvut.fel.nss.libraflow.common.dto.AuthorDto;
 import cz.cvut.fel.nss.libraflow.common.dto.BookCreateDto;
 import cz.cvut.fel.nss.libraflow.common.dto.BookDto;
 import cz.cvut.fel.nss.libraflow.common.events.BookDeleted;
@@ -27,16 +27,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * BookService - business logika pro správu knih (UC-04).
+ * BookService - business logic for book management (UC-04).
  * <ul>
- *   <li>CRUD nad PostgreSQL (write side - CQRS pattern)</li>
- *   <li>Sync do Elasticsearch (read side)</li>
- *   <li>Hazelcast cache pro detail + search results</li>
- *   <li>Kafka producer při destructive operations (BookDeleted)</li>
+ *   <li>CRUD in PostgreSQL (write side - CQRS pattern)</li>
+ *   <li>Sync with Elasticsearch (read side)</li>
+ *   <li>Hazelcast cache for book detail + search results</li>
+ *   <li>Kafka producer for destructive operations (BookDeleted)</li>
  * </ul>
  */
 @Service
-public class BookService {
+public class BookService{
 
     private static final Logger log = LoggerFactory.getLogger(BookService.class);
 
@@ -44,17 +44,19 @@ public class BookService {
     private final AuthorRepository authorRepository;
     private final BookSearchRepository searchRepository;
     private final CatalogEventPublisher eventPublisher;
+    private final BookMapper bookMapper;
 
     public BookService(BookRepository bookRepository, AuthorRepository authorRepository,
-                       BookSearchRepository searchRepository, CatalogEventPublisher eventPublisher) {
+                       BookSearchRepository searchRepository, CatalogEventPublisher eventPublisher, BookMapper bookMapper) {
         this.bookRepository = bookRepository;
         this.authorRepository = authorRepository;
         this.searchRepository = searchRepository;
         this.eventPublisher = eventPublisher;
+        this.bookMapper = bookMapper;
     }
 
     /**
-     * UC-04 (create): admin přidá novou knihu.
+     * Admin creates a book entity from {@link BookCreateDto}
      * <p>Operace: PostgreSQL persist → Elasticsearch index → invalidate search cache.</p>
      */
     @Transactional
@@ -66,11 +68,8 @@ public class BookService {
             throw new ConflictException("Book with ISBN " + dto.getIsbn() + " already exists");
         }
 
-        Book book = new Book(dto.getTitle(), dto.getIsbn(), dto.getTotalCopies());
-        book.setDescription(dto.getDescription());
-        book.setPublishedDate(dto.getPublishedDate());
-        book.setGenres(dto.getGenres());
-
+        Book book = bookMapper.toEntity(dto);
+        // Keeping manual author selection to keep mapper simple, and avoiding extra dependency
         List<Author> authors = authorRepository.findAllById(dto.getAuthorIds());
         if (authors.size() != dto.getAuthorIds().size()) {
             throw new NotFoundException("Some authorIds not found");
@@ -81,7 +80,7 @@ public class BookService {
         indexInElasticsearch(book);
 
         log.info("Created book id={} isbn={}", book.getId(), book.getIsbn());
-        return toDto(book);
+        return bookMapper.toDto(book);
     }
 
     /**
@@ -101,16 +100,8 @@ public class BookService {
             throw new ConflictException("Book with ISBN " + dto.getIsbn() + " already exists");
         }
 
-        book.setTitle(dto.getTitle());
-        book.setIsbn(dto.getIsbn());
-        book.setDescription(dto.getDescription());
-        book.setPublishedDate(dto.getPublishedDate());
-        // Pozn.: totalCopies meníme opatrně - availableCopies musí zůstat <= totalCopies
-        int delta = dto.getTotalCopies() - book.getTotalCopies();
-        book.setTotalCopies(dto.getTotalCopies());
-        book.setAvailableCopies(Math.max(0, book.getAvailableCopies() + delta));
-        book.setGenres(dto.getGenres());
-
+        book = bookMapper.updateEntityFromDto(dto, book);
+        // Manual author selection
         List<Author> authors = authorRepository.findAllById(dto.getAuthorIds());
         book.setAuthors(authors);
 
@@ -118,7 +109,7 @@ public class BookService {
         indexInElasticsearch(book);
 
         log.info("Updated book id={}", id);
-        return toDto(book);
+        return bookMapper.toDto(book);
     }
 
     /**
@@ -142,17 +133,17 @@ public class BookService {
     @Transactional(readOnly = true)
     @Cacheable(value = CacheConfig.BOOKS_CACHE, key = "#id")
     public BookDto findById(Long id) {
-        return toDto(bookRepository.findById(id)
+        return bookMapper.toDto(bookRepository.findById(id)
                 .orElseThrow(() -> NotFoundException.of("Book", id)));
     }
 
     @Transactional(readOnly = true)
     public List<BookDto> findAll() {
-        return bookRepository.findAll().stream().map(this::toDto).toList();
+        return bookRepository.findAll().stream().map(bookMapper::toDto).toList();
     }
 
     /**
-     * Helper pro indexaci knihy do Elasticsearch po každé write operaci.
+     * Helper for indexing in elestic.
      */
     @CircuitBreaker(name = "elasticsearch", fallbackMethod = "indexInElasticsearchFallback")
     private void indexInElasticsearch(Book book) {
@@ -175,7 +166,7 @@ public class BookService {
     }
 
     /**
-     * Re-index po Kafka eventu (Saga update availableCopies).
+     * Re-index after Kafka events (Saga update availableCopies).
      */
     @Transactional(readOnly = true)
     public void reindex(Long bookId) {
@@ -183,33 +174,6 @@ public class BookService {
         book.ifPresent(this::indexInElasticsearch);
     }
 
-    /**
-     * Re-index všetkých kníh do Elasticsearch.
-     * Volané z DataInitializer pri štarte – rieši situáciu
-     * keď ES kontajner reštartuje a stratí index.
-     */
-    @Transactional(readOnly = true)
-    public void reindexAll() {
-        List<Book> all = bookRepository.findAll();
-        all.forEach(this::indexInElasticsearch);
-        log.info("reindexAll: indexed {} books to Elasticsearch", all.size());
-    }
-
-    private BookDto toDto(Book b) {
-        BookDto dto = new BookDto();
-        dto.setId(b.getId());
-        dto.setTitle(b.getTitle());
-        dto.setIsbn(b.getIsbn());
-        dto.setDescription(b.getDescription());
-        dto.setPublishedDate(b.getPublishedDate());
-        dto.setTotalCopies(b.getTotalCopies());
-        dto.setAvailableCopies(b.getAvailableCopies());
-        dto.setGenres(b.getGenres());
-        dto.setAuthors(b.getAuthors().stream()
-                .map(a -> new AuthorDto(a.getId(), a.getFirstName(), a.getLastName()))
-                .toList());
-        return dto;
-    }
 
     @Transactional
     @Caching(evict = {
