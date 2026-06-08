@@ -2,29 +2,40 @@ package cz.cvut.fel.nss.libraflow.notification.kafka;
 
 import cz.cvut.fel.nss.libraflow.common.events.*;
 import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
+import cz.cvut.fel.nss.libraflow.notification.service.EmailSender;
 import cz.cvut.fel.nss.libraflow.notification.service.IdempotencyTracker;
-import cz.cvut.fel.nss.libraflow.notification.service.MockEmailSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaHandler;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+/**
+ * Kafka consumer that translates domain events into email notifications.
+ * <p>Depends on {@link EmailSender} (interface), not on any concrete
+ * implementation, so the email backend can be swapped without touching
+ * this class.</p>
+ */
 @Component
 @KafkaListener(topics = {KafkaTopics.NOTIFICATIONS, KafkaTopics.USERS}, groupId = "notification-service")
 public class NotificationKafkaConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationKafkaConsumer.class);
 
-    private final MockEmailSender emailSender;
+    private final EmailSender emailSender;
     private final IdempotencyTracker idempotencyTracker;
 
-    public NotificationKafkaConsumer(MockEmailSender emailSender,
+    public NotificationKafkaConsumer(EmailSender emailSender,
                                      IdempotencyTracker idempotencyTracker) {
         this.emailSender = emailSender;
         this.idempotencyTracker = idempotencyTracker;
     }
 
+    /**
+     * Sends a confirmation email when a borrow order is approved (Saga step 5).
+     *
+     * @param event the approval event
+     */
     @KafkaHandler
     public void onOrderApproved(OrderApproved event) {
         if (!idempotencyTracker.markIfFirst(event.getEventId())) {
@@ -52,6 +63,11 @@ public class NotificationKafkaConsumer {
                 "Book Borrow Approved: " + event.getBookTitle(), body);
     }
 
+    /**
+     * Sends a rejection email when a borrow order is rejected (Saga rollback).
+     *
+     * @param event the rejection event
+     */
     @KafkaHandler
     public void onOrderRejected(OrderRejected event) {
         if (!idempotencyTracker.markIfFirst(event.getEventId())) return;
@@ -72,6 +88,11 @@ public class NotificationKafkaConsumer {
                 "Book Borrow Rejected", body);
     }
 
+    /**
+     * Sends a reminder email when a borrow due date is approaching.
+     *
+     * @param event the due-date reminder event
+     */
     @KafkaHandler
     public void onDueDateApproaching(DueDateApproaching event) {
         if (!idempotencyTracker.markIfFirst(event.getEventId())) return;
@@ -93,6 +114,11 @@ public class NotificationKafkaConsumer {
                 "Reminder: Book due soon", body);
     }
 
+    /**
+     * Sends a welcome email when a new user registers.
+     *
+     * @param event the user-registered event
+     */
     @KafkaHandler
     public void onUserRegistered(UserRegistered event) {
         if (!idempotencyTracker.markIfFirst(event.getEventId())) return;
@@ -113,6 +139,11 @@ public class NotificationKafkaConsumer {
         emailSender.send(event.getEmail(), "Welcome to LibraFlow", body);
     }
 
+    /**
+     * Default handler that silently discards unrecognised event types.
+     *
+     * @param event the unrecognised domain event
+     */
     @KafkaHandler(isDefault = true)
     public void ignoredEvent(DomainEvent event) {
         log.debug("Ignored event type={} eventId={}", event.getClass().getSimpleName(), event.getEventId());
