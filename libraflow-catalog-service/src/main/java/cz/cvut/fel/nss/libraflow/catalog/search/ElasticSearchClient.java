@@ -11,9 +11,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 /**
- * Elasticsearch implementácia {@link SearchClient}.
- * BookServiceImpl závisí len na SearchClient — túto triedu je možné vymeniť
- * za ľubovoľnú inú implementáciu bez zmeny business logiky.
+ * Elasticsearch implementation of {@link SearchClient}.
+ * BookServiceImpl depends only on SearchClient — this class can be swapped
+ * for any other implementation without changing the core business logic.
  */
 @Component
 public class ElasticSearchClient implements SearchClient {
@@ -28,6 +28,9 @@ public class ElasticSearchClient implements SearchClient {
         this.searchResultMapper = searchResultMapper;
     }
 
+    /**
+     * Indexes a newly created or updated book into Elasticsearch.
+     */
     @CircuitBreaker(name = "elasticsearch", fallbackMethod = "saveFallback")
     public void save(Book book) {
         BookSearchDocument doc = new BookSearchDocument(book);
@@ -35,12 +38,18 @@ public class ElasticSearchClient implements SearchClient {
         log.debug("Indexed book id={} into Elasticsearch", book.getId());
     }
 
+    /**
+     * Deletes a book from the Elasticsearch index.
+     */
     @CircuitBreaker(name = "elasticsearch", fallbackMethod = "deleteFallback")
     public void delete(String id) {
         searchRepository.deleteById(id);
         log.debug("Deleted book id={} from Elasticsearch", id);
     }
 
+    /**
+     * Performs a full-text search query against Elasticsearch and maps the results to DTOs.
+     */
     @CircuitBreaker(name = "elasticsearch", fallbackMethod = "searchFallback")
     public Page<SearchResultDto> search(String query, Pageable pageable) {
         return searchResultMapper.toDto(
@@ -48,6 +57,7 @@ public class ElasticSearchClient implements SearchClient {
                         query, query, query, pageable));
     }
 
+    // --- Fallback Methods (Triggered when Circuit Breaker is OPEN) ---
 
     public void saveFallback(Book book, Exception ex) {
         log.error("CircuitBreaker open - failed to index book id={} into Elasticsearch: {}",
@@ -62,6 +72,6 @@ public class ElasticSearchClient implements SearchClient {
     public Page<SearchResultDto> searchFallback(String query, Pageable pageable, Exception ex) {
         log.error("CircuitBreaker open - Elasticsearch search unavailable for query='{}': {}",
                 query, ex.getMessage());
-        return Page.empty(pageable);
+        return Page.empty(pageable); // Graceful degradation: return empty results instead of crashing
     }
 }

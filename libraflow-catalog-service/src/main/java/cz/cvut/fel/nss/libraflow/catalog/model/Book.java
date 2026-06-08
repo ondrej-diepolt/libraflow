@@ -10,12 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Book entita. Klíčové:
+ * Book entity. Key features:
  * <ul>
- *   <li>@Version pro optimistic locking (NFR-07 - concurrent borrow protection)</li>
- *   <li>unique constraint na isbn</li>
- *   <li>ManyToMany na Author</li>
- *   <li>ElementCollection na Genre (book může mít více žánrů)</li>
+ * <li>@Version for optimistic locking (NFR-07 - concurrent borrow protection)</li>
+ * <li>Unique constraint on ISBN</li>
+ * <li>Many-To-Many relationship with Author</li>
+ * <li>ElementCollection for Genre (a book can have multiple genres)</li>
  * </ul>
  */
 @Entity

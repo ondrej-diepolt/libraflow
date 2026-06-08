@@ -9,7 +9,7 @@ import java.util.List;
 public interface BookSearchRepository extends ElasticsearchRepository<BookSearchDocument, String> {
 
     /**
-     * Fulltextové vyhledávání napříč title a description (FR-03).
+     * Full-text search across title and description (FR-03).
      */
     Page<BookSearchDocument> findByTitleContainingOrDescriptionContaining(
             String title, String description, Pageable pageable);

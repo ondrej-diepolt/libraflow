@@ -12,7 +12,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * Read model pro Elasticsearch - CQRS pattern.
+ * Read model for Elasticsearch - CQRS pattern.
  * Write path: BookRepository (PostgreSQL)
  * Read path: BookSearchRepository (Elasticsearch)
  */

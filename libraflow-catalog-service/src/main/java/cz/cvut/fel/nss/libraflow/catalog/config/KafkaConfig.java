@@ -19,6 +19,10 @@ import org.springframework.retry.annotation.EnableRetry;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Kafka configuration for the CatalogService.
+ * Sets up producer and consumer factories to handle {@link DomainEvent} messages.
+ */
 @Configuration
 @EnableKafka
 @EnableRetry
@@ -27,6 +31,10 @@ public class KafkaConfig {
     @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapServers;
 
+    /**
+     * Configures the Kafka producer factory.
+     * Uses JSON serialization for the message values and String for the keys.
+     */
     @Bean
     public ProducerFactory<String, DomainEvent> producerFactory() {
         Map<String, Object> props = new HashMap<>();
@@ -37,11 +45,18 @@ public class KafkaConfig {
         return new DefaultKafkaProducerFactory<>(props);
     }
 
+    /**
+     * Creates a KafkaTemplate for sending messages to Kafka topics.
+     */
     @Bean
     public KafkaTemplate<String, DomainEvent> kafkaTemplate() {
         return new KafkaTemplate<>(producerFactory());
     }
 
+    /**
+     * Configures the Kafka consumer factory.
+     * Includes error handling to prevent poison pill scenarios (malformed JSON messages).
+     */
     @Bean
     public ConsumerFactory<String, DomainEvent> consumerFactory() {
         Map<String, Object> props = new HashMap<>();
@@ -54,6 +69,9 @@ public class KafkaConfig {
         return new DefaultKafkaConsumerFactory<>(props);
     }
 
+    /**
+     * Creates the listener container factory used by @KafkaListener annotations.
+     */
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, DomainEvent> kafkaListenerContainerFactory() {
         var factory = new ConcurrentKafkaListenerContainerFactory<String, DomainEvent>();

@@ -15,8 +15,8 @@ import java.net.URI;
 import java.util.List;
 
 /**
- * REST API pro správu katalogu knih.
- * <p>UC-04: Admin CRUD. Public GET endpointy pro browsing katalogu.</p>
+ * REST API for managing the book catalog.
+ * <p>UC-04: Admin CRUD. Public GET endpoints for browsing the catalog.</p>
  */
 @RestController
 @RequestMapping("/api/v1/books")
@@ -39,8 +39,8 @@ public class BookController {
     }
 
     /**
-     * FR-03: Fulltextové vyhledávání přes Elasticsearch.
-     * Výsledky se cachují v Hazelcast.
+     * FR-03: Full-text search via Elasticsearch.
+     * Results are cached in Hazelcast.
      */
     @GetMapping("/search")
     public PageResponse<SearchResultDto> search(
@@ -51,7 +51,7 @@ public class BookController {
     }
 
     /**
-     * UC-04: Admin - vytvoření knihy.
+     * UC-04: Admin - Create a book.
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -64,7 +64,7 @@ public class BookController {
     }
 
     /**
-     * UC-04: Admin - úprava knihy.
+     * UC-04: Admin - Update a book.
      */
     @PutMapping("/{id}")
     public BookDto update(@PathVariable Long id, @Valid @RequestBody BookCreateDto dto) {
@@ -73,7 +73,7 @@ public class BookController {
     }
 
     /**
-     * UC-04: Admin - smazání knihy.
+     * UC-04: Admin - Delete a book.
      */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
