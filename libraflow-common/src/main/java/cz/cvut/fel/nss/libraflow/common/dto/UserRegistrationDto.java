@@ -5,10 +5,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * DTO pro vstup registračního požadavku (UC-05).
+ * DTO for the registration request input (UC-05).
  *
- * <p>Validace probíhá automaticky díky @Valid v controlleru –
- * Spring vrátí 400 Bad Request pokud nesedí.</p>
+ * <p>Validation runs automatically thanks to @Valid in the controller - Spring
+ * returns 400 Bad Request if it does not match.</p>
  */
 public class UserRegistrationDto {
 

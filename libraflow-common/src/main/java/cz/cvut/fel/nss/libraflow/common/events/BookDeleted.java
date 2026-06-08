@@ -1,9 +1,9 @@
 package cz.cvut.fel.nss.libraflow.common.events;
 
 /**
- * CatalogService → OrderService. Notifikace o smazání knihy (admin op).
- * OrderService může reagovat – např. uzavřít aktivní výpůjčky nebo nelze nic dělat
- * (záleží na business pravidlech).
+ * CatalogService -> OrderService. Notification that a book was deleted (admin op).
+ * OrderService may react - e.g. close active loans - or do nothing
+ * (depending on the business rules).
  */
 public class BookDeleted extends DomainEvent {
     private Long bookId;

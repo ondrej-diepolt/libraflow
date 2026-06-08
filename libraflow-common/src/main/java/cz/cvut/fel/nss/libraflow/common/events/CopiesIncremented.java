@@ -3,7 +3,7 @@ package cz.cvut.fel.nss.libraflow.common.events;
 import java.util.UUID;
 
 /**
- * CatalogService → OrderService. Vrácení knihy / kompenzace Saga rollback.
+ * CatalogService -> OrderService. Book return / compensating Saga rollback.
  */
 public class CopiesIncremented extends DomainEvent {
     private Long orderId;

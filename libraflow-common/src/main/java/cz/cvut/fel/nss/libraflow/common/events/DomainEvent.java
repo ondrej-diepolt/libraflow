@@ -6,18 +6,17 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Abstraktní základ pro všechny Kafka eventy v systému.
+ * Base class for all domain events in the system.
  *
- * <p>Společné metadata:</p>
+ * <p>Common metadata:</p>
  * <ul>
- *   <li>eventId – unikátní ID pro idempotency check v consumer</li>
- *   <li>occurredAt – timestamp vzniku eventu</li>
- *   <li>correlationId – sleduje Saga flow napříč službami
- *       (např. orderId u celého borrow flow)</li>
+ *   <li>eventId - unique id used for idempotency checks on the consumer side</li>
+ *   <li>occurredAt - timestamp when the event was created</li>
+ *   <li>correlationId - tracks a Saga flow across services (e.g. orderId for a borrow flow)</li>
  * </ul>
  *
- * <p>Konkrétní eventy (BookBorrowRequested, CopiesDecremented, atd.) rozšiřují
- * tuto třídu a přidávají doménová pole.</p>
+ * <p>Concrete events (BookBorrowRequested, CopiesDecremented, ...) extend this
+ * class and add their domain fields.</p>
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public abstract class DomainEvent {

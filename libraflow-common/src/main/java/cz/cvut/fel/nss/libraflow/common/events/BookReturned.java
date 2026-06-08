@@ -3,7 +3,7 @@ package cz.cvut.fel.nss.libraflow.common.events;
 import java.util.UUID;
 
 /**
- * OrderService → CatalogService. Vrácení (UC-03) nebo kompenzační rollback (alt tok B).
+ * OrderService -> CatalogService. Book return (UC-03) or compensating rollback (alt flow B).
  */
 public class BookReturned extends DomainEvent {
     private Long orderId;
