@@ -31,6 +31,7 @@ public class ElasticSearchClient implements SearchClient {
     /**
      * Indexes a newly created or updated book into Elasticsearch.
      */
+    @Override
     @CircuitBreaker(name = "elasticsearch", fallbackMethod = "saveFallback")
     public void save(Book book) {
         BookSearchDocument doc = new BookSearchDocument(book);
@@ -41,6 +42,7 @@ public class ElasticSearchClient implements SearchClient {
     /**
      * Deletes a book from the Elasticsearch index.
      */
+    @Override
     @CircuitBreaker(name = "elasticsearch", fallbackMethod = "deleteFallback")
     public void delete(String id) {
         searchRepository.deleteById(id);
@@ -50,6 +52,7 @@ public class ElasticSearchClient implements SearchClient {
     /**
      * Performs a full-text search query against Elasticsearch and maps the results to DTOs.
      */
+    @Override
     @CircuitBreaker(name = "elasticsearch", fallbackMethod = "searchFallback")
     public Page<SearchResultDto> search(String query, Pageable pageable) {
         return searchResultMapper.toDto(

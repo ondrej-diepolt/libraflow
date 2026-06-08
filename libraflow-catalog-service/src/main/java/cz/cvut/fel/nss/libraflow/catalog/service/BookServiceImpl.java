@@ -69,6 +69,7 @@ public class BookServiceImpl implements BookService {
      * <li>Invalidate search cache</li>
      * </ul>
      */
+    @Override
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = CacheConfig.SEARCH_RESULTS_CACHE, allEntries = true)
@@ -96,6 +97,7 @@ public class BookServiceImpl implements BookService {
     /**
      * UC-04 (update): Admin modifies an existing book.
      */
+    @Override
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#id"),
@@ -124,6 +126,7 @@ public class BookServiceImpl implements BookService {
     /**
      * UC-04 (delete): Admin deletes a book.
      */
+    @Override
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#id"),
@@ -139,6 +142,7 @@ public class BookServiceImpl implements BookService {
         log.info("Deleted book id={}", id);
     }
 
+    @Override
     @Transactional(readOnly = true)
     @Cacheable(value = CacheConfig.BOOKS_CACHE, key = "#id")
     public BookDto findById(Long id) {
@@ -146,6 +150,7 @@ public class BookServiceImpl implements BookService {
                 .orElseThrow(() -> NotFoundException.of("Book", id)));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<BookDto> findAll() {
         return bookRepository.findAll().stream().map(bookMapper::toDto).toList();
@@ -160,6 +165,7 @@ public class BookServiceImpl implements BookService {
         book.ifPresent(searchClient::save);
     }
 
+    @Override
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#book.id"),
@@ -171,6 +177,7 @@ public class BookServiceImpl implements BookService {
         reindex(book.getId());
     }
 
+    @Override
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#book.id"),
@@ -186,6 +193,7 @@ public class BookServiceImpl implements BookService {
      * Full-text search (FR-03).
      * The return type {@link SearchResultDto} is independent of the underlying search technology.
      */
+    @Override
     @Transactional(readOnly = true)
     @Cacheable(value = CacheConfig.SEARCH_RESULTS_CACHE, key = "#q + '_' + #page + '_' + #size")
     public PageResponse<SearchResultDto> search(String q, int page, int size) {
