@@ -12,6 +12,12 @@ import org.springframework.kafka.annotation.KafkaHandler;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+/**
+ * Kafka message consumer for processing catalog-related domain events.
+ * <p>This component listens to the catalog topic and orchestrates the lifecycle of an order
+ * based on the outcomes of book inventory operations. It ensures message processing idempotency
+ * by validating current order states before committing any transitions.</p>
+ */
 @Component
 @KafkaListener(topics = KafkaTopics.CATALOG, groupId = "order-service")
 public class OrderKafkaConsumer {
@@ -21,11 +27,25 @@ public class OrderKafkaConsumer {
     private final OrderRepository orderRepository;
     private final OrderEventPublisher publisher;
 
+    /**
+     * Constructs a new {@link OrderKafkaConsumer} with required dependencies.
+     *
+     * @param orderRepository the repository used to fetch and update order states
+     * @param publisher       the event publisher used to broadcast subsequent order lifecycle events
+     */
     public OrderKafkaConsumer(OrderRepository orderRepository, OrderEventPublisher publisher) {
         this.orderRepository = orderRepository;
         this.publisher = publisher;
     }
 
+    /**
+     * Handles {@link CopiesDecremented} events indicating that a book copy has been successfully reserved.
+     * <p>Transitions the order status from {@code PENDING} to {@code APPROVED}. If the order is already
+     * processed, the duplicate event is ignored to guarantee idempotency. Upon successful transition,
+     * an {@link OrderApproved} event is published.</p>
+     *
+     * @param event the event payload containing reservation details
+     */
     @KafkaHandler
     @Transactional
     public void onCopiesDecremented(CopiesDecremented event) {
@@ -38,7 +58,6 @@ public class OrderKafkaConsumer {
             return;
         }
 
-        // IDEMPOTENCY GUARD: prechod iba z PENDING → APPROVED
         if (order.getStatus() != OrderStatus.PENDING) {
             log.warn("Order {} is already in status {} — ignoring duplicate CopiesDecremented",
                     order.getId(), order.getStatus());
@@ -48,7 +67,6 @@ public class OrderKafkaConsumer {
         order.setStatus(OrderStatus.APPROVED);
         orderRepository.save(order);
 
-        // FIX: plný konštruktor s bookTitle, borrowDate, dueDate
         publisher.publishOrderApproved(new OrderApproved(
                 order.getId(),
                 order.getUserId(),
@@ -61,6 +79,14 @@ public class OrderKafkaConsumer {
                 order.getId(), event.getBookTitle(), order.getDueDate());
     }
 
+    /**
+     * Handles {@link BookUnavailable} events indicating that the requested book cannot be borrowed.
+     * <p>Transitions the order status from {@code PENDING} to {@code REJECTED}. If the order is already
+     * processed, the event is ignored. Upon successful transition, an {@link OrderRejected} event
+     * is published to broadcast the failure reason.</p>
+     *
+     * @param event the event payload containing rejection details
+     */
     @KafkaHandler
     @Transactional
     public void onBookUnavailable(BookUnavailable event) {
@@ -73,7 +99,6 @@ public class OrderKafkaConsumer {
             return;
         }
 
-        // IDEMPOTENCY GUARD: prechod iba z PENDING → REJECTED
         if (order.getStatus() != OrderStatus.PENDING) {
             log.warn("Order {} is already in status {} — ignoring late BookUnavailable (reason={})",
                     order.getId(), order.getStatus(), event.getReason());
@@ -89,6 +114,12 @@ public class OrderKafkaConsumer {
         log.info("Order REJECTED orderId={} reason={}", order.getId(), event.getReason());
     }
 
+    /**
+     * Handles {@link CopiesIncremented} events indicating that a catalog rollback has occurred.
+     * <p>This method serves primarily as a confirmation log for saga orchestration rollbacks.</p>
+     *
+     * @param event the event payload containing rollback details
+     */
     @KafkaHandler
     @Transactional
     public void onCopiesIncremented(CopiesIncremented event) {
@@ -96,6 +127,11 @@ public class OrderKafkaConsumer {
                 event.getOrderId(), event.getCorrelationId());
     }
 
+    /**
+     * Fallback handler for unhandled or explicitly ignored domain events on the catalog topic.
+     *
+     * @param event the unhandled {@link DomainEvent} instance
+     */
     @KafkaHandler(isDefault = true)
     public void ignoredEvent(DomainEvent event) {
         log.debug("Ignored event type={} eventId={}", event.getClass().getSimpleName(), event.getEventId());
