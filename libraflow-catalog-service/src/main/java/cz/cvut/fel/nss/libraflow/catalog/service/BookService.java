@@ -3,6 +3,8 @@ package cz.cvut.fel.nss.libraflow.catalog.service;
 import cz.cvut.fel.nss.libraflow.catalog.model.Book;
 import cz.cvut.fel.nss.libraflow.common.dto.BookCreateDto;
 import cz.cvut.fel.nss.libraflow.common.dto.BookDto;
+import cz.cvut.fel.nss.libraflow.common.dto.PageResponse;
+import cz.cvut.fel.nss.libraflow.common.dto.SearchResultDto;
 
 import java.util.List;
 
@@ -17,4 +19,5 @@ public interface BookService {
     List<BookDto> findAll();
     void increaseAvailability(Book book);
     void decreaseAvailability(Book book);
+    PageResponse<SearchResultDto> search(String q, int page, int size);
 }

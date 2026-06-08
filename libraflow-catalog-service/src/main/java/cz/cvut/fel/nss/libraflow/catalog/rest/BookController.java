@@ -1,17 +1,12 @@
 package cz.cvut.fel.nss.libraflow.catalog.rest;
 
-import cz.cvut.fel.nss.libraflow.catalog.cache.CacheConfig;
-import cz.cvut.fel.nss.libraflow.catalog.search.BookSearchDocument;
-import cz.cvut.fel.nss.libraflow.catalog.search.BookSearchRepository;
 import cz.cvut.fel.nss.libraflow.catalog.service.BookService;
 import cz.cvut.fel.nss.libraflow.common.dto.BookCreateDto;
 import cz.cvut.fel.nss.libraflow.common.dto.BookDto;
 import cz.cvut.fel.nss.libraflow.common.dto.PageResponse;
+import cz.cvut.fel.nss.libraflow.common.dto.SearchResultDto;
 import cz.cvut.fel.nss.libraflow.common.security.JwtClaimsUtils;
 import jakarta.validation.Valid;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,11 +23,9 @@ import java.util.List;
 public class BookController {
 
     private final BookService bookService;
-    private final BookSearchRepository searchRepository;
 
-    public BookController(BookService bookService, BookSearchRepository searchRepository) {
+    public BookController(BookService bookService) {
         this.bookService = bookService;
-        this.searchRepository = searchRepository;
     }
 
     @GetMapping
@@ -50,15 +43,11 @@ public class BookController {
      * Výsledky se cachují v Hazelcast.
      */
     @GetMapping("/search")
-    @Cacheable(value = CacheConfig.SEARCH_RESULTS_CACHE, key = "#q + '_' + #page + '_' + #size")
-    public PageResponse<BookSearchDocument> search(
+    public PageResponse<SearchResultDto> search(
             @RequestParam(name = "q") String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        Page<BookSearchDocument> result = searchRepository
-                .findByTitleContainingOrDescriptionContainingOrAuthorNamesContaining(
-                        q, q, q, PageRequest.of(page, size));
-        return new PageResponse<>(result.getContent(), page, size, result.getTotalElements());
+        return bookService.search(q, page, size);
     }
 
     /**
