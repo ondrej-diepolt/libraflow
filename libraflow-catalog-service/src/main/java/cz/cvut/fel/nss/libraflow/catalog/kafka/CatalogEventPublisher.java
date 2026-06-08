@@ -1,40 +1,41 @@
 package cz.cvut.fel.nss.libraflow.catalog.kafka;
 
-import cz.cvut.fel.nss.libraflow.common.events.*;
-import cz.cvut.fel.nss.libraflow.common.kafka.KafkaTopics;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.stereotype.Component;
+import cz.cvut.fel.nss.libraflow.common.events.BookDeleted;
+import cz.cvut.fel.nss.libraflow.common.events.BookUnavailable;
+import cz.cvut.fel.nss.libraflow.common.events.CopiesDecremented;
+import cz.cvut.fel.nss.libraflow.common.events.CopiesIncremented;
 
-@Component
-public class CatalogEventPublisher {
+/**
+ * Publisher interface for broadcasting catalog-related domain events to Kafka.
+ * Abstracts the underlying message broker implementation from the business logic.
+ */
+public interface CatalogEventPublisher {
 
-    private static final Logger log = LoggerFactory.getLogger(CatalogEventPublisher.class);
+    /**
+     * Publishes an event indicating that available book copies were decremented (e.g., after a successful checkout).
+     *
+     * @param event the event payload containing book ID and updated copy count
+     */
+    void publishCopiesDecremented(CopiesDecremented event);
 
-    private final KafkaTemplate<String, DomainEvent> kafkaTemplate;
+    /**
+     * Publishes an event indicating that available book copies were incremented (e.g., after a return).
+     *
+     * @param event the event payload containing book ID and updated copy count
+     */
+    void publishCopiesIncremented(CopiesIncremented event);
 
-    public CatalogEventPublisher(KafkaTemplate<String, DomainEvent> kafkaTemplate) {
-        this.kafkaTemplate = kafkaTemplate;
-    }
+    /**
+     * Publishes an event indicating that a book has become unavailable (zero copies left).
+     *
+     * @param event the event payload containing the unavailable book's ID
+     */
+    void publishBookUnavailable(BookUnavailable event);
 
-    public void publishCopiesDecremented(CopiesDecremented event) {
-        log.debug("Publishing CopiesDecremented orderId={}", event.getOrderId());
-        kafkaTemplate.send(KafkaTopics.CATALOG, String.valueOf(event.getOrderId()), event);
-    }
-
-    public void publishCopiesIncremented(CopiesIncremented event) {
-        log.debug("Publishing CopiesIncremented orderId={}", event.getOrderId());
-        kafkaTemplate.send(KafkaTopics.CATALOG, String.valueOf(event.getOrderId()), event);
-    }
-
-    public void publishBookUnavailable(BookUnavailable event) {
-        log.debug("Publishing BookUnavailable orderId={}", event.getOrderId());
-        kafkaTemplate.send(KafkaTopics.CATALOG, String.valueOf(event.getOrderId()), event);
-    }
-
-    public void publishBookDeleted(BookDeleted event) {
-        log.debug("Publishing BookDeleted bookId={}", event.getBookId());
-        kafkaTemplate.send(KafkaTopics.CATALOG, String.valueOf(event.getBookId()), event);
-    }
+    /**
+     * Publishes an event indicating that a book was completely removed from the catalog.
+     *
+     * @param event the event payload containing the deleted book's ID
+     */
+    void publishBookDeleted(BookDeleted event);
 }

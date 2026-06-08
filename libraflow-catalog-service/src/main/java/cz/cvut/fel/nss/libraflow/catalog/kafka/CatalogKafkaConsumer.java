@@ -18,12 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * CatalogService účast v Saga choreography.
- * <p>Konzumuje eventy z 'orders' topicu, publikuje do 'catalog' topicu.</p>
+ * CatalogService participation in Saga choreography.
+ * <p>Consumes events from the 'orders' topic, publishes to the 'catalog' topic.</p>
  *
- * <p>Idempotence: kontrola eventId v rámci stejné Saga transakce přes correlationId.
- * Pro semestrální zjednodušení vynechana persistent idempotency store - production by
- * měla použít outbox/inbox pattern.</p>
+ * <p>Idempotency: checking eventId within the same Saga transaction via correlationId.
+ * For the semester project simplification, a persistent idempotency store is omitted - production should
+ * use the outbox/inbox pattern.</p>
  */
 @Component
 @KafkaListener(topics = KafkaTopics.ORDERS, groupId = "catalog-service")

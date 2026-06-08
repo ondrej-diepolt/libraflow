@@ -1,50 +1,42 @@
 package cz.cvut.fel.nss.libraflow.catalog.service;
 
-import cz.cvut.fel.nss.libraflow.catalog.model.Author;
-import cz.cvut.fel.nss.libraflow.catalog.repository.AuthorRepository;
 import cz.cvut.fel.nss.libraflow.common.dto.AuthorDto;
-import cz.cvut.fel.nss.libraflow.common.exception.NotFoundException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service
-public class AuthorService {
+/**
+ * Business logic interface for managing Author entities.
+ * Defines standard CRUD operations independent of the underlying implementation.
+ */
+public interface AuthorService {
 
-    private final AuthorRepository authorRepository;
+    /**
+     * Creates a new author in the catalog.
+     *
+     * @param dto the data transfer object containing author details
+     * @return the created author as a DTO, including the newly assigned ID
+     */
+    AuthorDto create(AuthorDto dto);
 
-    public AuthorService(AuthorRepository authorRepository) {
-        this.authorRepository = authorRepository;
-    }
+    /**
+     * Retrieves an author by their unique identifier.
+     *
+     * @param id the unique identifier of the author
+     * @return the corresponding author DTO
+     */
+    AuthorDto findById(Long id);
 
-    @Transactional
-    public AuthorDto create(AuthorDto dto) {
-        Author author = new Author(dto.getFirstName(), dto.getLastName());
-        author = authorRepository.save(author);
-        return toDto(author);
-    }
+    /**
+     * Retrieves a list of all authors in the catalog.
+     *
+     * @return a list of author DTOs
+     */
+    List<AuthorDto> findAll();
 
-    @Transactional(readOnly = true)
-    public AuthorDto findById(Long id) {
-        return toDto(authorRepository.findById(id)
-                .orElseThrow(() -> NotFoundException.of("Author", id)));
-    }
-
-    @Transactional(readOnly = true)
-    public List<AuthorDto> findAll() {
-        return authorRepository.findAll().stream().map(this::toDto).toList();
-    }
-
-    @Transactional
-    public void deleteById(Long id) {
-        if (!authorRepository.existsById(id)) {
-            throw NotFoundException.of("Author", id);
-        }
-        authorRepository.deleteById(id);
-    }
-
-    private AuthorDto toDto(Author a) {
-        return new AuthorDto(a.getId(), a.getFirstName(), a.getLastName());
-    }
+    /**
+     * Deletes an author from the catalog by their unique identifier.
+     *
+     * @param id the unique identifier of the author to be deleted
+     */
+    void deleteById(Long id);
 }

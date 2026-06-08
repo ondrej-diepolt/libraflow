@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * JWT Resource Server konfigurace.
- * <p>Validuje JWT vystavený LibraFlow Auth Serverem (HMAC SHA-256 sdílený secret).</p>
+ * JWT Resource Server configuration.
+ * <p>Validates the JWT issued by the LibraFlow Auth Server (HMAC SHA-256 shared secret).</p>
  */
 @Configuration
 public class SecurityConfig {
@@ -39,7 +39,7 @@ public class SecurityConfig {
     }
 
     /**
-     * Mapuje 'roles' JWT claim na Spring Security GrantedAuthority.
+     * Maps the 'roles' JWT claim to Spring Security GrantedAuthority.
      */
     @Bean
     public JwtAuthenticationConverter jwtAuthConverter() {

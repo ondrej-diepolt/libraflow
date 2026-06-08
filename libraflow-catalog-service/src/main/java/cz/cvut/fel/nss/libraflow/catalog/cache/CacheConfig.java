@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Hazelcast distribuovaná cache pro CatalogService.
- * Cache-Aside pattern: write-through při změnách katalogu, invalidate při admin ops.
+ * Hazelcast distributed cache for the CatalogService.
+ * Cache-Aside pattern: write-through on catalog changes, invalidate on admin operations.
  */
 @Configuration
 @EnableCaching
@@ -29,7 +29,7 @@ public class CacheConfig {
         config.setClusterName("libraflow-cluster");
         config.setInstanceName("libraflow-catalog");
 
-        // book detail cache - delší TTL
+        // book detail cache - longer TTL
         MapConfig booksMap = new MapConfig(BOOKS_CACHE)
                 .setTimeToLiveSeconds(600)
                 .setEvictionConfig(new EvictionConfig()
@@ -38,7 +38,7 @@ public class CacheConfig {
                         .setSize(1000));
         config.addMapConfig(booksMap);
 
-        // search results cache - kratší TTL
+        // search results cache - shorter TTL
         MapConfig searchMap = new MapConfig(SEARCH_RESULTS_CACHE)
                 .setTimeToLiveSeconds(300)
                 .setEvictionConfig(new EvictionConfig()
