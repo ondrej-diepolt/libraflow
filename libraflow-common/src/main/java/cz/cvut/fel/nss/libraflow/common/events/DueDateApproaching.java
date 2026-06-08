@@ -3,9 +3,9 @@ package cz.cvut.fel.nss.libraflow.common.events;
 import java.time.LocalDate;
 
 /**
- * OrderService Scheduler → NotificationService.
- * Upomínka na blížící se splatnost výpůjčky (UC-06).
- * Publikováno denně v 08:00 pro výpůjčky s dueDate = today + 3 dny.
+ * OrderService Scheduler -> NotificationService.
+ * Reminder of an approaching loan due date (UC-06).
+ * Published daily at 08:00 for loans with dueDate = today + 3 days.
  */
 public class DueDateApproaching extends DomainEvent{
     private Long orderId;

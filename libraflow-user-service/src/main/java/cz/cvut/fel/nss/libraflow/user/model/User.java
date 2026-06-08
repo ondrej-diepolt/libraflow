@@ -4,18 +4,18 @@ import cz.cvut.fel.nss.libraflow.common.model.Role;
 import jakarta.persistence.*;
 
 /**
- * JPA entita reprezentující uživatele systému LibraFlow.
+ * JPA entity representing a LibraFlow user.
  *
- * <p>Doménový kontext: tato entita je <b>interní</b> pro UserService.
- * Žádná jiná mikroslužba ji nevidí přímo – komunikace ven probíhá
- * pouze přes UserDto (REST API) nebo UserRegistered event (Kafka).</p>
+ * <p>This entity is <b>internal</b> to the user service; no other microservice
+ * sees it directly - outbound communication happens only via {@code UserDto}
+ * (REST) or the {@code UserRegistered} event (Kafka).</p>
  *
  * <p>Constraints:</p>
  * <ul>
- *   <li>username – unikátní, používá se pro login</li>
- *   <li>email – unikátní, používá se pro notifikace</li>
- *   <li>password – BCrypt hash, nikdy plain text</li>
- *   <li>role – ROLE_MEMBER (default) nebo ROLE_ADMIN</li>
+ *   <li>username - unique, used for login</li>
+ *   <li>email - unique, used for notifications</li>
+ *   <li>password - BCrypt hash, never plain text</li>
+ *   <li>role - ROLE_MEMBER (default) or ROLE_ADMIN</li>
  * </ul>
  */
 @Entity

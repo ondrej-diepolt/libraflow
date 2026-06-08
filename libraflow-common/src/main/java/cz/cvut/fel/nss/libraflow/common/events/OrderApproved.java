@@ -4,8 +4,8 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * OrderService → NotificationService.
- * Výpůjčka schválena – CatalogService úspěšně dekrementoval kopie.
+ * OrderService -> NotificationService.
+ * Borrow approved - CatalogService successfully decremented the copies.
  */
 public class OrderApproved extends DomainEvent {
     private Long orderId;
@@ -23,7 +23,7 @@ public class OrderApproved extends DomainEvent {
         this.bookTitle = bookTitle;
     }
 
-    /** Plný konštruktor — obsahuje borrowDate a dueDate pre notifikáciu */
+    /** Full constructor - includes borrowDate and dueDate for the notification. */
     public OrderApproved(Long orderId, Long userId, String bookTitle,
                          UUID correlationId, LocalDate borrowDate, LocalDate dueDate) {
         super(correlationId);

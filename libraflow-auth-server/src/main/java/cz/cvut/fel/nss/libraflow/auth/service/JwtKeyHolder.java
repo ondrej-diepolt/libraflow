@@ -14,15 +14,15 @@ import java.security.interfaces.RSAPublicKey;
 import java.util.UUID;
 
 /**
- * RSA klíčový pár pro podpis JWT tokenů.
+ * RSA key pair used to sign JWT tokens.
  *
- * <p>Privátní klíč zůstává v AuthServeru – podepisuje JWT.
- * Veřejný klíč publikujeme přes /oauth2/jwks – resource servery
- * (Catalog, Order) si ho stáhnou a validují podpis JWT.</p>
+ * <p>The private key stays in the Auth Server and signs JWTs. The public key is
+ * published via /oauth2/jwks - resource servers (Catalog, Order) fetch it and
+ * validate the JWT signature.</p>
  *
- * <p><b>Poznámka pro produkci:</b> Pro semestrální projekt generujeme klíče
- * při startupu (in-memory). V produkci by se klíče načítaly z HSM/Vault/keystore
- * aby byly stabilní napříč restarty a rotace byla controlled.</p>
+ * <p><b>Production note:</b> for the semester project the keys are generated at
+ * startup (in-memory). In production they would be loaded from an HSM/Vault/keystore
+ * so they stay stable across restarts and rotation is controlled.</p>
  */
 @Component
 public class JwtKeyHolder {
@@ -45,16 +45,12 @@ public class JwtKeyHolder {
         log.info("Generated RSA key pair for JWT signing, kid={}", rsaKey.getKeyID());
     }
 
-    /**
-     * RSA klíč (s privátní částí) pro podpis JWT.
-     */
+    /** The RSA key (including the private part) used to sign JWTs. */
     public RSAKey getRsaKey() {
         return rsaKey;
     }
 
-    /**
-     * Veřejná část klíče v JWK Set formátu (pro publikaci na /oauth2/jwks).
-     */
+    /** The public part of the key in JWK Set format (for publishing on /oauth2/jwks). */
     public JWKSet getPublicJwkSet() {
         return new JWKSet(rsaKey.toPublicJWK());
     }

@@ -7,31 +7,23 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 /**
- * Spring Data JPA repository pro entity User.
+ * Spring Data JPA repository for {@link User} entities.
  *
- * <p>Spring sám vygeneruje implementaci na základě jména metod
- * (např. <code>findByUsername</code> → SQL <code>WHERE username = ?</code>).</p>
+ * <p>Spring derives the implementation from the method names
+ * (e.g. <code>findByUsername</code> -> SQL <code>WHERE username = ?</code>).</p>
  */
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    /**
-     * Najde uživatele podle username. Použito Auth Serverem při loginu.
-     */
+    /** Finds a user by username. Used by the Auth Server during login. */
     Optional<User> findByUsername(String username);
 
-    /**
-     * Najde uživatele podle e-mailu. Použito pro lookup při notifikacích.
-     */
+    /** Finds a user by e-mail. Used for notification lookups. */
     Optional<User> findByEmail(String email);
 
-    /**
-     * Kontrola unikátnosti username při registraci.
-     */
+    /** Username uniqueness check during registration. */
     boolean existsByUsername(String username);
 
-    /**
-     * Kontrola unikátnosti e-mailu při registraci.
-     */
+    /** E-mail uniqueness check during registration. */
     boolean existsByEmail(String email);
 }

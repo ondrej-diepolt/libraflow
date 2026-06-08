@@ -5,15 +5,15 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 
 /**
- * AuthServer – identity provider pro LibraFlow.
+ * Auth Server - identity provider for LibraFlow.
  *
- * <p>Vystavuje JWT tokeny (RS256) pro autentizované uživatele.
- * Privátní klíč drží AuthServer, veřejný klíč publikuje přes /oauth2/jwks
- * endpoint, aby resource servery (Catalog, Order) mohly validovat JWT.</p>
+ * <p>Issues JWT tokens (RS256) for authenticated users. The Auth Server holds the
+ * private key and publishes the public key via the /oauth2/jwks endpoint so that
+ * resource servers (Catalog, Order) can validate JWTs.</p>
  *
- * <p>Credentials validuje přes REST volání na UserService.</p>
+ * <p>Credentials are validated via a REST call to the user service.</p>
  *
- * <p>ComponentScan zahrnuje libraflow-common pro aktivaci sdíleného
+ * <p>The component scan includes libraflow-common to activate the shared
  * GlobalExceptionHandler.</p>
  */
 @SpringBootApplication

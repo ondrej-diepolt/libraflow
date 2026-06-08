@@ -15,20 +15,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * REST API pro autentizaci uživatelů.
+ * REST API for user authentication.
  *
- * <p>Endpointy:</p>
+ * <p>Endpoints:</p>
  * <ul>
- *   <li>POST /api/v1/auth/login – vystaví JWT po úspěšném ověření credentials</li>
+ *   <li>POST /api/v1/auth/login - issues a JWT after successful credential verification</li>
  * </ul>
  *
  * <p>Login flow:</p>
  * <ol>
- *   <li>Klient pošle username + password (plain text přes HTTPS)</li>
- *   <li>Auth Server zavolá UserService /auth-detail → dostane password hash + roles</li>
- *   <li>BCrypt.matches() ověří heslo proti hashi</li>
- *   <li>Pokud OK, JwtTokenService vystaví podepsaný JWT</li>
- *   <li>Klient JWT použije v dalších requestech (Authorization: Bearer ...)</li>
+ *   <li>Client sends username + password (plain text over HTTPS)</li>
+ *   <li>Auth Server calls user service /auth-detail -> gets the password hash + roles</li>
+ *   <li>BCrypt.matches() verifies the password against the hash</li>
+ *   <li>If OK, JwtTokenService issues a signed JWT</li>
+ *   <li>Client uses the JWT on subsequent requests (Authorization: Bearer ...)</li>
  * </ol>
  */
 @RestController
@@ -50,26 +50,26 @@ public class AuthController {
     }
 
     /**
-     * Přijme username/password a pokud souhlasí, vrátí JWT token.
+     * Accepts username/password and, if they match, returns a JWT.
      *
-     * @param request validovaný login request
-     * @return JwtTokenDto s access_token a expirací
-     * @throws UnauthorizedException pokud user neexistuje nebo špatné heslo
+     * @param request validated login request
+     * @return JwtTokenDto with the access token and its expiration
+     * @throws UnauthorizedException if the user does not exist or the password is wrong
      */
     @PostMapping("/login")
     public JwtTokenDto login(@Valid @RequestBody LoginRequestDto request) {
         log.debug("Login attempt for username={}", request.getUsername());
 
-        // 1. Lookup user v UserService (přes Circuit Breaker)
+        // 1. Look up the user in the user service (via the Circuit Breaker)
         UserServiceClient.AuthUserDetail user = userServiceClient.lookup(request.getUsername());
 
-        // 2. Ověř heslo proti BCrypt hashi
+        // 2. Verify the password against the BCrypt hash
         if (!passwordEncoder.matches(request.getPassword(), user.passwordHash())) {
             log.warn("Login failed: bad password for username={}", request.getUsername());
             throw new UnauthorizedException("Invalid credentials");
         }
 
-        // 3. Vystaví JWT
+        // 3. Issue the JWT
         JwtTokenService.IssuedToken issued = tokenService.issue(
                 user.id(), user.username(), user.role()
         );

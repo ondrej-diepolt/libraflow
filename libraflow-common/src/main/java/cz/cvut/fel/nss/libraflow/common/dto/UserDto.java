@@ -3,11 +3,12 @@ package cz.cvut.fel.nss.libraflow.common.dto;
 import cz.cvut.fel.nss.libraflow.common.model.Role;
 
 /**
- * DTO pro výstup uživatelských dat přes REST.
+ * DTO for exposing user data over REST.
  *
- * <p>Pozor: <b>neobsahuje password</b> (na rozdíl od interní User entity v UserService).
- * Tento DTO je veřejný kontrakt – posílá se z UserService klientovi
- * a používají ho další služby (např. Auth Server při validaci credentials).</p>
+ * <p>Note: it <b>does not contain the password</b> (unlike the internal User entity
+ * in the user service). This DTO is a public contract - it is returned from the
+ * user service to clients and used by other services (e.g. the Auth Server during
+ * credential validation).</p>
  */
 public class UserDto {
 

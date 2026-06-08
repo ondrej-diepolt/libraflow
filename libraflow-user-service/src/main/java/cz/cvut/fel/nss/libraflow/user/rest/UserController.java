@@ -17,13 +17,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 
 /**
- * REST API pro správu uživatelů.
+ * REST API for user management.
  *
- * <p>Endpointy:</p>
+ * <p>Endpoints:</p>
  * <ul>
- *   <li>POST /api/v1/users/register – UC-05 registrace (veřejné)</li>
- *   <li>GET /api/v1/users/{id} – detail uživatele</li>
- *   <li>GET /api/v1/users/by-username/{username} – lookup pro Auth Server</li>
+ *   <li>POST /api/v1/users/register - UC-05 registration (public)</li>
+ *   <li>GET /api/v1/users/{id} - user detail</li>
+ *   <li>GET /api/v1/users/by-username/{username} - lookup for the Auth Server</li>
  * </ul>
  */
 @RestController
@@ -37,10 +37,10 @@ public class UserController {
     }
 
     /**
-     * UC-05: Registrace nového uživatele. Veřejný endpoint – bez JWT.
+     * UC-05: register a new user. Public endpoint - no JWT required.
      *
-     * @param dto validovaný registrační požadavek
-     * @return 201 Created s vytvořeným UserDto + Location header
+     * @param dto validated registration request
+     * @return 201 Created with the created UserDto + Location header
      */
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -51,30 +51,25 @@ public class UserController {
                 .body(user);
     }
 
-    /**
-     * Detail uživatele dle ID.
-     */
+    /** Returns a user by id. */
     @GetMapping("/{id}")
     public UserDto getById(@PathVariable Long id) {
         return userService.findById(id);
     }
 
-    /**
-     * Lookup dle username – použije Auth Server při loginu.
-     */
+    /** Lookup by username - used by the Auth Server during login. */
     @GetMapping("/by-username/{username}")
     public UserDto getByUsername(@PathVariable String username) {
         return userService.findByUsername(username);
     }
 
     /**
-     * INTERNAL endpoint pro Auth Server – obsahuje password hash.
+     * INTERNAL endpoint for the Auth Server - returns the password hash.
      *
-     * <p><b>Bezpečnost:</b> Tento endpoint vrací password hash, který je potřeba
-     * pro ověření credentials při loginu. V produkci by měl být chráněn
-     * mTLS / internal API key / síťovou izolací (NetworkPolicy v Kubernetes).
-     * Pro semestrální projekt jen komentář a předpoklad že Auth Server
-     * běží na trusted síti.</p>
+     * <p><b>Security:</b> this endpoint exposes the password hash needed to verify
+     * credentials at login. In production it should be protected via mTLS / an
+     * internal API key / network isolation (e.g. a Kubernetes NetworkPolicy). For
+     * the semester project it is only documented and assumed to run on a trusted network.</p>
      */
     @GetMapping("/by-username/{username}/auth-detail")
     public AuthUserDetail getAuthDetail(@PathVariable String username) {
@@ -88,8 +83,8 @@ public class UserController {
     }
 
     /**
-     * Internal DTO – vrací password hash. Nesmí být v common (žádná jiná
-     * služba kromě Auth Serveru ho neuvidí).
+     * Internal DTO - carries the password hash. Must not live in common (no service
+     * other than the Auth Server should see it).
      */
     public record AuthUserDetail(
             Long id,

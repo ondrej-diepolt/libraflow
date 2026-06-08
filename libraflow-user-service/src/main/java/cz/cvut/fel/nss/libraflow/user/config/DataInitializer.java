@@ -11,20 +11,19 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Seed data inicializátor pre UserService.
+ * Seed-data initializer for the user service.
  *
- * <p>Spustí sa automaticky pri štarte aplikácie a vytvorí základných
- * používateľov, ak ešte v DB neexistujú (idempotentné – bezpečné
- * pre každý reštart aj prvé spustenie).</p>
+ * <p>Runs automatically at application startup and creates the baseline users
+ * if they do not exist yet (idempotent - safe on every restart and on first run).</p>
  *
- * <p>Vytvorení používatelia:</p>
+ * <p>Created users:</p>
  * <ul>
- *   <li><b>admin</b> / admin123 – rola ROLE_ADMIN</li>
- *   <li><b>member</b> / member123 – rola ROLE_MEMBER</li>
+ *   <li><b>admin</b> / admin123 - ROLE_ADMIN</li>
+ *   <li><b>member</b> / member123 - ROLE_MEMBER</li>
  * </ul>
  *
- * <p>Heslá sú hashované cez BCrypt – rovnaký PasswordEncoder aký
- * používa AuthServer pri overení credentials.</p>
+ * <p>Passwords are BCrypt-hashed with the same PasswordEncoder the Auth Server
+ * uses to verify credentials.</p>
  */
 @Component
 public class DataInitializer implements ApplicationRunner {

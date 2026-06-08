@@ -1,16 +1,14 @@
 package cz.cvut.fel.nss.libraflow.common.kafka;
 
 /**
- * Centrální definice Kafka topiců používaných v LibraFlow Saga choreography.
+ * Central definition of the Kafka topics used in the LibraFlow Saga choreography.
  *
- * <p>Mapování producent → konzument(i):</p>
+ * <p>Producer -> consumer(s) mapping:</p>
  * <ul>
- *   <li>ORDERS – OrderService → CatalogService (BookBorrowRequested, BookReturned)</li>
- *   <li>CATALOG – CatalogService → OrderService (CopiesDecremented, CopiesIncremented,
- *       BookUnavailable, BookDeleted)</li>
- *   <li>NOTIFICATIONS – OrderService → NotificationService (OrderApproved, OrderRejected,
- *       DueDateApproaching)</li>
- *   <li>USERS – UserService → NotificationService (UserRegistered)</li>
+ *   <li>ORDERS - OrderService -> CatalogService (BookBorrowRequested, BookReturned)</li>
+ *   <li>CATALOG - CatalogService -> OrderService (CopiesDecremented, CopiesIncremented, BookUnavailable, BookDeleted)</li>
+ *   <li>NOTIFICATIONS - OrderService -> NotificationService (OrderApproved, OrderRejected, DueDateApproaching)</li>
+ *   <li>USERS - UserService -> NotificationService (UserRegistered)</li>
  * </ul>
  */
 public final class KafkaTopics {

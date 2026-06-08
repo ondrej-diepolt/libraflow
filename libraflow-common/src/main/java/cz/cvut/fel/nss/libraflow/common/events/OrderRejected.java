@@ -3,8 +3,8 @@ package cz.cvut.fel.nss.libraflow.common.events;
 import java.util.UUID;
 
 /**
- * OrderService → NotificationService.
- * Výpůjčka zamítnuta – kniha nedostupná (tok A) nebo interní chyba (tok B).
+ * OrderService -> NotificationService.
+ * Borrow rejected - book unavailable (flow A) or an internal error (flow B).
  */
 public class OrderRejected extends DomainEvent {
     private Long orderId;
