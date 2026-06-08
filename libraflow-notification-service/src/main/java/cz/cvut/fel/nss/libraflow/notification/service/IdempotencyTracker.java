@@ -8,9 +8,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * In-memory LRU cache pro idempotency check.
- * <p>Pro production: použít Redis nebo persistent table (inbox pattern).
- * Pro semester: stačí toto - ochrana proti duplicitnímu eventu.</p>
+ * In-memory LRU cache used for idempotency checks on incoming Kafka events.
+ * <p>For production use, replace with a Redis-backed or persistent-table
+ * implementation (transactional outbox / inbox pattern).
+ * For the semester project this is sufficient — it protects against
+ * duplicate event delivery within the same JVM lifetime.</p>
  */
 @Component
 public class IdempotencyTracker {
@@ -27,7 +29,11 @@ public class IdempotencyTracker {
     );
 
     /**
-     * @return true pokud event ještě nebyl zpracován, false pokud už ano
+     * Marks an event ID as processed on first call; subsequent calls return {@code false}.
+     *
+     * @param eventId the unique ID of the domain event
+     * @return {@code true} if this is the first time the event has been seen,
+     *         {@code false} if it is a duplicate
      */
     public boolean markIfFirst(UUID eventId) {
         synchronized (seen) {
