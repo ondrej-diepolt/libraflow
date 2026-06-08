@@ -5,6 +5,12 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
+/**
+ * Entity representing a book order or borrow request within the LibraFlow system.
+ * <p>This class maps to the underlying database table "orders" and tracks the lifecycle
+ * of a book loan from its initial pending state through approval, rejection, or return.
+ * It utilizes optimistic locking via a version field to handle concurrent modifications safely.</p>
+ */
 @Entity
 @Table(name = "orders")
 public class Order {
