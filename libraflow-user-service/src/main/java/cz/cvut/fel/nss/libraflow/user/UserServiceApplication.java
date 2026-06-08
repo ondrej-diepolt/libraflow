@@ -5,18 +5,18 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 
 /**
- * Hlavní vstupní bod UserService – samostatná Spring Boot aplikace.
+ * Main entry point of the user service - a standalone Spring Boot application.
  *
- * <p>Zodpovědnosti:</p>
+ * <p>Responsibilities:</p>
  * <ul>
- *   <li>Self-service registrace nových uživatelů (UC-05)</li>
- *   <li>Lookup uživatelů pro Auth Server (validace credentials při loginu)</li>
- *   <li>Publishing UserRegistered eventu do Kafka topicu 'users'
- *       (NotificationService → uvítací e-mail)</li>
+ *   <li>Self-service registration of new users (UC-05)</li>
+ *   <li>User lookups for the Auth Server (credential validation at login)</li>
+ *   <li>Publishing the UserRegistered event to the Kafka topic 'users'
+ *       (NotificationService -> welcome e-mail)</li>
  * </ul>
  *
- * <p>ComponentScan zahrnuje i libraflow-common balíček, aby se aktivoval
- * GlobalExceptionHandler a další sdílené komponenty.</p>
+ * <p>The component scan also includes the libraflow-common package to activate
+ * the shared GlobalExceptionHandler and other shared components.</p>
  */
 @SpringBootApplication
 @ComponentScan(basePackages = {

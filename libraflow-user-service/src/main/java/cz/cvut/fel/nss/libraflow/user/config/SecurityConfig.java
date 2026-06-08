@@ -9,14 +9,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Bezpečnostní konfigurace UserService.
+ * Security configuration for the user service.
  *
- * <p>UserService akceptuje requesty bez autentizace – ta probíhá na API Gateway.
- * Endpoint /api/v1/users/register je veřejný (registrace nového uživatele).
- * Vnitřní endpointy budou později chráněné JWT tokenem (až přidáme API Gateway).</p>
+ * <p>The user service accepts requests without authentication - that happens at
+ * the API Gateway. The /api/v1/users/register endpoint is public (new-user
+ * registration). Internal endpoints will later be protected by a JWT (once the
+ * API Gateway is in place).</p>
  *
- * <p>Spring Security je zde primárně kvůli BCryptPasswordEncoder
- * pro hashování hesel.</p>
+ * <p>Spring Security is present here mainly for the BCryptPasswordEncoder used
+ * to hash passwords.</p>
  */
 @Configuration
 public class SecurityConfig {
@@ -27,13 +28,13 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                .headers(headers -> headers.frameOptions(frame -> frame.disable())); // pro H2 console
+                .headers(headers -> headers.frameOptions(frame -> frame.disable())); // for the H2 console
         return http.build();
     }
 
     /**
-     * BCrypt hash algorithm pro hesla.
-     * <p>Stejná instance se používá při registraci (hashing) i při loginu (matches).</p>
+     * BCrypt password hashing algorithm.
+     * <p>The same instance is used both at registration (hashing) and at login (matches).</p>
      */
     @Bean
     public PasswordEncoder passwordEncoder() {

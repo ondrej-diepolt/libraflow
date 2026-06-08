@@ -7,18 +7,18 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * Standardní /oauth2/jwks endpoint – publikuje veřejné klíče pro resource servery.
+ * Standard /oauth2/jwks endpoint - publishes the public keys for resource servers.
  *
- * <p>Resource servery (Catalog, Order, User až dostane chráněné endpointy)
- * si stáhnou JWK Set z tohoto endpointu a použijí ho pro validaci JWT podpisu.</p>
+ * <p>Resource servers (Catalog, Order, and User once it gets protected endpoints)
+ * fetch the JWK Set from this endpoint and use it to validate the JWT signature.</p>
  *
- * <p>Spring Boot dokonce má vestavěnou auto-konfiguraci, která tento endpoint
- * dokáže parsovat – stačí v resource serveru nastavit:</p>
+ * <p>Spring Boot even has built-in auto-configuration that can parse this endpoint -
+ * in the resource server it is enough to set:</p>
  * <pre>
  * spring.security.oauth2.resourceserver.jwt.jwk-set-uri: http://localhost:9000/oauth2/jwks
  * </pre>
  *
- * <p>Příklad odpovědi:</p>
+ * <p>Example response:</p>
  * <pre>
  * {
  *   "keys": [

@@ -10,14 +10,15 @@ import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClient;
 
 /**
- * REST klient pro UserService.
+ * REST client for the user service.
  *
- * <p>Volá internal endpoint UserService pro získání user lookup s password hashem
- * (potřebné pro ověření credentials při loginu).</p>
+ * <p>Calls the user service's internal endpoint to obtain a user lookup including
+ * the password hash (needed to verify credentials at login).</p>
  *
- * <p><b>Resilience pattern:</b> Circuit Breaker (Resilience4j) – pokud UserService
- * začne padat (50 % requestů selže v okně 10 requestů), Circuit Breaker se otevře
- * a další volání rovnou skončí ve fallback metodě bez čekání na network timeout.</p>
+ * <p><b>Resilience pattern:</b> Circuit Breaker (Resilience4j) - if the user
+ * service starts failing (50% of requests fail within a window of 10), the breaker
+ * opens and further calls go straight to the fallback without waiting on a network
+ * timeout.</p>
  */
 @Component
 public class UserServiceClient {
@@ -34,16 +35,15 @@ public class UserServiceClient {
     }
 
     /**
-     * Lookup uživatele dle username s password hashem.
+     * Looks up a user by username, including the password hash.
      *
-     * <p>Pozn.: tento endpoint UserService vrací password hash – proto by
-     * v produkci měl být chráněný (mTLS, internal API key, nebo síťová izolace).
-     * Pro semestrální projekt necháme otevřený, ale komentář v UserController
-     * to označuje jako INTERNAL.</p>
+     * <p>Note: this user-service endpoint returns the password hash, so in production
+     * it should be protected (mTLS, internal API key, or network isolation). For the
+     * semester project it is left open but marked INTERNAL in the UserController.</p>
      *
-     * @param username uživatelské jméno
-     * @return AuthUserDetail s id, username, passwordHash, role
-     * @throws UnauthorizedException pokud user neexistuje (404) – vrací se jako 401 klientovi
+     * @param username the username
+     * @return AuthUserDetail with id, username, passwordHash, role
+     * @throws UnauthorizedException if the user does not exist (404) - returned as 401 to the caller
      */
     @CircuitBreaker(name = CB_NAME, fallbackMethod = "lookupFallback")
     public AuthUserDetail lookup(String username) {
@@ -55,16 +55,16 @@ public class UserServiceClient {
         } catch (HttpStatusCodeException e) {
             log.warn("UserService lookup failed for username={} status={}",
                     username, e.getStatusCode());
-            // Don't leak whether user exists - vrátíme generic 401
+            // Don't leak whether the user exists - return a generic 401
             throw new UnauthorizedException("Invalid credentials");
         }
     }
 
     /**
-     * Fallback metoda – volá se když Circuit Breaker je OPEN nebo když vznikne
-     * neočekávaná chyba mimo HttpStatusCodeException.
+     * Fallback method - invoked when the Circuit Breaker is OPEN or when an
+     * unexpected error outside HttpStatusCodeException occurs.
      *
-     * <p>Signature MUSÍ odpovídat original metodě + Throwable na konci.</p>
+     * <p>The signature MUST match the original method plus a trailing Throwable.</p>
      */
     @SuppressWarnings("unused")
     private AuthUserDetail lookupFallback(String username, Throwable ex) {
@@ -74,9 +74,9 @@ public class UserServiceClient {
     }
 
     /**
-     * Internal DTO mirroring UserService /auth-detail endpoint response.
+     * Internal DTO mirroring the user service /auth-detail endpoint response.
      *
-     * <p>Není v common, protože je čistě interní mezi UserService a AuthServer.</p>
+     * <p>Not in common because it is purely internal between the user service and the Auth Server.</p>
      */
     public record AuthUserDetail(
             Long id,

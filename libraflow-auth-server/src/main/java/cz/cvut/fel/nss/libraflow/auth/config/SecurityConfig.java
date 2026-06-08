@@ -9,18 +9,18 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Bezpečnostní konfigurace AuthServeru.
+ * Security configuration for the Auth Server.
  *
- * <p>AuthServer je <b>identity provider</b>, ne resource server – nevaliduje
- * příchozí JWT (vystavuje je). Většina endpointů je veřejná:</p>
+ * <p>The Auth Server is an <b>identity provider</b>, not a resource server - it
+ * does not validate incoming JWTs (it issues them). Most endpoints are public:</p>
  * <ul>
- *   <li>/api/v1/auth/login – přijímá credentials, vrací JWT</li>
- *   <li>/oauth2/jwks – publikuje veřejný klíč pro resource servery</li>
- *   <li>/actuator/health – health check</li>
+ *   <li>/api/v1/auth/login - accepts credentials, returns a JWT</li>
+ *   <li>/oauth2/jwks - publishes the public key for resource servers</li>
+ *   <li>/actuator/health - health check</li>
  * </ul>
  *
- * <p>BCryptPasswordEncoder bean potřebujeme pro ověření hesla
- * proti hashům uloženým v UserService DB.</p>
+ * <p>The BCryptPasswordEncoder bean is needed to verify passwords against the
+ * hashes stored in the user service DB.</p>
  */
 @Configuration
 public class SecurityConfig {

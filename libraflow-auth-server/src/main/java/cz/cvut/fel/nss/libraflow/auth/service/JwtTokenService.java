@@ -18,25 +18,25 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Vystavuje JWT tokeny pro autentizované uživatele.
+ * Issues JWT tokens for authenticated users.
  *
- * <p>Struktura tokenu:</p>
+ * <p>Token structure:</p>
  * <ul>
  *   <li>Header: alg=RS256, kid=&lt;key id&gt;</li>
  *   <li>Payload (claims):
  *     <ul>
- *       <li>iss – issuer (libraflow-auth-server)</li>
- *       <li>sub – subject (username)</li>
- *       <li>aud – audience (libraflow)</li>
- *       <li>jti – unique JWT ID</li>
- *       <li>iat – issued at</li>
- *       <li>exp – expiration</li>
- *       <li>userId – custom claim (interní ID v DB)</li>
- *       <li>username – custom claim</li>
- *       <li>roles – custom claim (List&lt;String&gt;)</li>
+ *       <li>iss - issuer (libraflow-auth-server)</li>
+ *       <li>sub - subject (username)</li>
+ *       <li>aud - audience (libraflow)</li>
+ *       <li>jti - unique JWT ID</li>
+ *       <li>iat - issued at</li>
+ *       <li>exp - expiration</li>
+ *       <li>userId - custom claim (internal DB id)</li>
+ *       <li>username - custom claim</li>
+ *       <li>roles - custom claim (List&lt;String&gt;)</li>
  *     </ul>
  *   </li>
- *   <li>Signature: RS256 podpis privátním klíčem AuthServeru</li>
+ *   <li>Signature: RS256 signed with the Auth Server's private key</li>
  * </ul>
  */
 @Service
@@ -57,12 +57,12 @@ public class JwtTokenService {
     }
 
     /**
-     * Vystaví JWT pro daného uživatele.
+     * Issues a JWT for the given user.
      *
-     * @param userId   interní ID v DB
-     * @param username uživatelské jméno
-     * @param role     role (např. ROLE_MEMBER, ROLE_ADMIN)
-     * @return podepsaný JWT + informace o expiration
+     * @param userId   internal DB id
+     * @param username the username
+     * @param role     role (e.g. ROLE_MEMBER, ROLE_ADMIN)
+     * @return the signed JWT plus its expiration info
      */
     public IssuedToken issue(Long userId, String username, String role) {
         Instant now = Instant.now();
@@ -98,8 +98,6 @@ public class JwtTokenService {
         return new IssuedToken(signed.serialize(), ttlMinutes * 60);
     }
 
-    /**
-     * Result wrapper – obsahuje JWT string a expiration v sekundách.
-     */
+    /** Result wrapper - holds the JWT string and the expiration in seconds. */
     public record IssuedToken(String token, long expiresInSeconds) {}
 }
