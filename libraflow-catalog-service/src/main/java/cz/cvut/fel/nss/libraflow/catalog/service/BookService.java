@@ -1,199 +1,20 @@
 package cz.cvut.fel.nss.libraflow.catalog.service;
 
-import cz.cvut.fel.nss.libraflow.catalog.cache.CacheConfig;
-import cz.cvut.fel.nss.libraflow.catalog.kafka.CatalogEventPublisher;
-import cz.cvut.fel.nss.libraflow.catalog.mapper.BookMapper;
-import cz.cvut.fel.nss.libraflow.catalog.model.Author;
 import cz.cvut.fel.nss.libraflow.catalog.model.Book;
-import cz.cvut.fel.nss.libraflow.catalog.repository.AuthorRepository;
-import cz.cvut.fel.nss.libraflow.catalog.repository.BookRepository;
-import cz.cvut.fel.nss.libraflow.catalog.search.BookSearchDocument;
-import cz.cvut.fel.nss.libraflow.catalog.search.BookSearchRepository;
 import cz.cvut.fel.nss.libraflow.common.dto.BookCreateDto;
 import cz.cvut.fel.nss.libraflow.common.dto.BookDto;
-import cz.cvut.fel.nss.libraflow.common.events.BookDeleted;
-import cz.cvut.fel.nss.libraflow.common.exception.ConflictException;
-import cz.cvut.fel.nss.libraflow.common.exception.NotFoundException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
- * BookService - business logic for book management (UC-04).
- * <ul>
- *   <li>CRUD in PostgreSQL (write side - CQRS pattern)</li>
- *   <li>Sync with Elasticsearch (read side)</li>
- *   <li>Hazelcast cache for book detail + search results</li>
- *   <li>Kafka producer for destructive operations (BookDeleted)</li>
- * </ul>
+ * Facade interface for book management operations.
  */
-@Service
-public class BookService{
-
-    private static final Logger log = LoggerFactory.getLogger(BookService.class);
-
-    private final BookRepository bookRepository;
-    private final AuthorRepository authorRepository;
-    private final BookSearchRepository searchRepository;
-    private final CatalogEventPublisher eventPublisher;
-    private final BookMapper bookMapper;
-
-    public BookService(BookRepository bookRepository, AuthorRepository authorRepository,
-                       BookSearchRepository searchRepository, CatalogEventPublisher eventPublisher, BookMapper bookMapper) {
-        this.bookRepository = bookRepository;
-        this.authorRepository = authorRepository;
-        this.searchRepository = searchRepository;
-        this.eventPublisher = eventPublisher;
-        this.bookMapper = bookMapper;
-    }
-
-    /**
-     * Admin creates a book entity from {@link BookCreateDto}
-     * <p>Operace: PostgreSQL persist → Elasticsearch index → invalidate search cache.</p>
-     */
-    @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = CacheConfig.SEARCH_RESULTS_CACHE, allEntries = true)
-    })
-    public BookDto create(BookCreateDto dto) {
-        if (bookRepository.existsByIsbn(dto.getIsbn())) {
-            throw new ConflictException("Book with ISBN " + dto.getIsbn() + " already exists");
-        }
-
-        Book book = bookMapper.toEntity(dto);
-        // Keeping manual author selection to keep mapper simple, and avoiding extra dependency
-        List<Author> authors = authorRepository.findAllById(dto.getAuthorIds());
-        if (authors.size() != dto.getAuthorIds().size()) {
-            throw new NotFoundException("Some authorIds not found");
-        }
-        book.setAuthors(authors);
-
-        book = bookRepository.save(book);
-        indexInElasticsearch(book);
-
-        log.info("Created book id={} isbn={}", book.getId(), book.getIsbn());
-        return bookMapper.toDto(book);
-    }
-
-    /**
-     * UC-04 (update): admin upraví knihu.
-     */
-    @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#id"),
-            @CacheEvict(value = CacheConfig.SEARCH_RESULTS_CACHE, allEntries = true)
-    })
-    public BookDto update(Long id, BookCreateDto dto) {
-        Book book = bookRepository.findById(id)
-                .orElseThrow(() -> NotFoundException.of("Book", id));
-
-        // Kontrola unikátnosti ISBN při změně
-        if (!book.getIsbn().equals(dto.getIsbn()) && bookRepository.existsByIsbn(dto.getIsbn())) {
-            throw new ConflictException("Book with ISBN " + dto.getIsbn() + " already exists");
-        }
-
-        book = bookMapper.updateEntityFromDto(dto, book);
-        // Manual author selection
-        List<Author> authors = authorRepository.findAllById(dto.getAuthorIds());
-        book.setAuthors(authors);
-
-        book = bookRepository.save(book);
-        indexInElasticsearch(book);
-
-        log.info("Updated book id={}", id);
-        return bookMapper.toDto(book);
-    }
-
-    /**
-     * UC-04 (delete).
-     */
-    @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#id"),
-            @CacheEvict(value = CacheConfig.SEARCH_RESULTS_CACHE, allEntries = true)
-    })
-    public void delete(Long id) {
-        if (!bookRepository.existsById(id)) {
-            throw NotFoundException.of("Book", id);
-        }
-        bookRepository.deleteById(id);
-        searchRepository.deleteById(String.valueOf(id));
-        eventPublisher.publishBookDeleted(new BookDeleted(id, "Deleted by admin"));
-        log.info("Deleted book id={}", id);
-    }
-
-    @Transactional(readOnly = true)
-    @Cacheable(value = CacheConfig.BOOKS_CACHE, key = "#id")
-    public BookDto findById(Long id) {
-        return bookMapper.toDto(bookRepository.findById(id)
-                .orElseThrow(() -> NotFoundException.of("Book", id)));
-    }
-
-    @Transactional(readOnly = true)
-    public List<BookDto> findAll() {
-        return bookRepository.findAll().stream().map(bookMapper::toDto).toList();
-    }
-
-    /**
-     * Helper for indexing in elestic.
-     */
-    @CircuitBreaker(name = "elasticsearch", fallbackMethod = "indexInElasticsearchFallback")
-    private void indexInElasticsearch(Book book) {
-        BookSearchDocument doc = new BookSearchDocument(
-                String.valueOf(book.getId()),
-                book.getTitle(),
-                book.getIsbn(),
-                book.getDescription(),
-                book.getAuthors().stream().map(Author::getFullName).toList(),
-                book.getGenres(),
-                book.getAvailableCopies()
-        );
-        searchRepository.save(doc);
-        log.debug("Indexed book id={} into elasticsearch", book.getId());
-    }
-
-    private void indexInElasticsearchFallback(Book book, Exception ex) {
-        log.error("CircuitBreaker open - failed to index book id={} into elasticsearch: {}",
-                book.getId(), ex.getMessage());
-    }
-
-    /**
-     * Re-index after Kafka events (Saga update availableCopies).
-     */
-    @Transactional(readOnly = true)
-    public void reindex(Long bookId) {
-        Optional<Book> book = bookRepository.findById(bookId);
-        book.ifPresent(this::indexInElasticsearch);
-    }
-
-
-    @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#book.id"),
-            @CacheEvict(value = CacheConfig.SEARCH_RESULTS_CACHE, allEntries = true)
-    })
-    public void decreaseAvailability(Book book) {
-        book.decreaseAvailableCopies();
-        bookRepository.save(book);
-        reindex(book.getId());
-    }
-
-    @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = CacheConfig.BOOKS_CACHE, key = "#book.id"),
-            @CacheEvict(value = CacheConfig.SEARCH_RESULTS_CACHE, allEntries = true)
-    })
-    public void increaseAvailability(Book book) {
-        book.increaseAvailableCopies();
-        bookRepository.save(book);
-        reindex(book.getId());
-    }
+public interface BookService {
+    BookDto create(BookCreateDto dto);
+    BookDto update(Long id, BookCreateDto dto);
+    void delete(Long id);
+    BookDto findById(Long id);
+    List<BookDto> findAll();
+    void increaseAvailability(Book book);
+    void decreaseAvailability(Book book);
 }
