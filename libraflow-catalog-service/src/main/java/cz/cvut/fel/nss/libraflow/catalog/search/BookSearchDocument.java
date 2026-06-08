@@ -1,5 +1,7 @@
 package cz.cvut.fel.nss.libraflow.catalog.search;
 
+import cz.cvut.fel.nss.libraflow.catalog.model.Author;
+import cz.cvut.fel.nss.libraflow.catalog.model.Book;
 import cz.cvut.fel.nss.libraflow.common.model.Genre;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.elasticsearch.annotations.Document;
@@ -15,10 +17,7 @@ import java.util.List;
  * Read path: BookSearchRepository (Elasticsearch)
  */
 @Document(indexName = "books")
-public class BookSearchDocument implements Serializable {
-
-    private static final long serialVersionUID = 1L;
-
+public class BookSearchDocument {
     @Id
     private String id;
 
@@ -46,6 +45,16 @@ public class BookSearchDocument implements Serializable {
                               List<String> authorNames, List<Genre> genres, Integer availableCopies) {
         this.id = id; this.title = title; this.isbn = isbn; this.description = description;
         this.authorNames = authorNames; this.genres = genres; this.availableCopies = availableCopies;
+    }
+
+    public BookSearchDocument(Book book){
+        this.id = String.valueOf(book.getId());
+        this.title = book.getTitle();
+        this.isbn =book.getIsbn();
+        this.description = book.getDescription();
+        this.authorNames = book.getAuthors().stream().map(Author::getFullName).toList();
+        this.genres = book.getGenres();
+        this.availableCopies = book.getAvailableCopies();
     }
 
     public String getId() { return id; }
