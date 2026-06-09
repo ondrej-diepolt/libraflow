@@ -5,9 +5,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.kafka.annotation.EnableKafka;
 
 /**
- * NotificationService - pure Kafka consumer.
- * <p>Bez REST API, bez databáze. Reaguje pouze na eventy a "odesílá" e-maily
- * (mock implementace - jen log do konzole).</p>
+ * Entry point for the Notification microservice.
+ * <p>Pure Kafka consumer — no REST API, no database. Reacts to domain events
+ * and delegates email delivery to the configured {@link cz.cvut.fel.nss.libraflow.notification.service.EmailSender}
+ * implementation (mock: logs to console).</p>
  */
 @SpringBootApplication
 @EnableKafka
