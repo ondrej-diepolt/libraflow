@@ -1,7 +1,7 @@
 # LibraFlow
 
 **Event-driven microservices systém pro správu knihovny**  
-Semestrální projekt NSS (B231), ČVUT FEL · 3-členný tým
+Semestrální projekt NSS (B231)
 
 Architektura, UML diagramy a kompletní analýza: viz [`docs/LibraFlow_Dokumentace.docx`](docs/LibraFlow_Dokumentace.docx).
 
@@ -10,16 +10,18 @@ Architektura, UML diagramy a kompletní analýza: viz [`docs/LibraFlow_Dokumenta
 ## Obsah
 
 1. [Jak projekt spustím](#1-jak-projekt-spustím)
-2. [Endpointy pro ověření zadání](#2-endpointy-pro-ověření-zadání)
-   - [Cache – GET endpoint (aktivní i pasivní)](#21-cache--get-endpoint-aktivní-i-pasivní)
-   - [Kafka – producer a consumer](#22-kafka--producer-a-consumer)
-   - [Security – kde a jak](#23-security--kde-a-jak)
-   - [Elasticsearch – kde a jak](#24-elasticsearch--kde-a-jak)
-   - [Interceptor – kde a jak](#25-interceptor--kde-a-jak)
-3. [Implementované Use Cases](#3-implementované-use-cases)
-4. [Design patterns – kde je najít](#4-design-patterns--kde-je-najít)
-5. [Co není implementováno](#5-co-není-implementováno)
-6. [Testování](#6-testování)
+2. [Přehled modulů](#2-přehled-modulů)
+3. [Kde najít klíčové technologie](#3-kde-najít-klíčové-technologie)
+4. [Endpointy pro ověření zadání](#4-endpointy-pro-ověření-zadání)
+    - [Cache – GET endpoint (aktivní i pasivní)](#41-cache--get-endpoint-aktivní-i-pasivní)
+    - [Kafka – producer a consumer](#42-kafka--producer-a-consumer)
+    - [Security – kde a jak](#43-security--kde-a-jak)
+    - [Elasticsearch – kde a jak](#44-elasticsearch--kde-a-jak)
+    - [Interceptor – kde a jak](#45-interceptor--kde-a-jak)
+5. [Implementované Use Cases](#5-implementované-use-cases)
+6. [Design patterns – kde je najít](#6-design-patterns--kde-je-najít)
+7. [Co není implementováno](#7-co-není-implementováno)
+8. [Testování](#8-testování)
 
 ---
 
@@ -38,7 +40,7 @@ docker compose up --build
 
 První build trvá **přes 5 minut** – stáhne závislosti, sestaví všech 6 služeb a nastartuje infrastrukturu (3× PostgreSQL, Kafka, Zookeeper, Elasticsearch). Služby naběhnou až po health-checku infrastruktury (`service_healthy` závislosti v compose).
 
-Funkčnost ověř přes přiloženou Postman kolekci (viz [sekce 6](#6-testování)) – složka `0. PRE-CHECK` zkontroluje health všech služeb.
+Funkčnost ověř přes přiloženou Postman kolekci (viz [sekce 8](#8-testování)) – složka `0. PRE-CHECK` zkontroluje health všech služeb.
 
 ### Seed data po startu
 
@@ -51,9 +53,76 @@ Katalog: **8 knih** s autory (žánry `FICTION`, `SCIENCE_FICTION`, `FANTASY`, `
 
 ---
 
-## 2. Endpointy pro ověření zadání
+## 2. Přehled modulů
 
-### 2.1 Cache – GET endpoint (aktivní i pasivní)
+| Modul | Port | Popis |
+|---|---|---|
+| `libraflow-api-gateway` | 8080 | Jediný vstupní bod – reverse proxy, JWT validace, header propagation |
+| `libraflow-auth-server` | 8081 | Vydávání JWT (RS256), JWKS endpoint, BCrypt verifikace hesel |
+| `libraflow-catalog-service` | 8082 | Správa knih a autorů, Elasticsearch, Hazelcast cache, Kafka producer+consumer |
+| `libraflow-order-service` | 8083 | Správa výpůjček, Saga choreography, Kafka producer+consumer, plánovač upomínek |
+| `libraflow-user-service` | 8084 | Registrace a správa uživatelů, Kafka producer |
+| `libraflow-notification-service` | 8085 | Mock e-mailové notifikace, Kafka consumer |
+| `libraflow-common` | – | Sdílené DTO, eventy, výjimky, interceptor, JwtClaimsUtils |
+
+---
+
+## 3. Kde najít klíčové technologie
+
+Rychlý přehled – kde přesně je každá technologie implementována ve zdrojovém kódu.
+
+### Elasticsearch
+
+| Co | Soubor |
+|---|---|
+| Dokument (index `books`) | `.../catalog/search/BookSearchDocument.java` |
+| Repository (Spring Data ES) | `.../catalog/search/BookSearchRepository.java` |
+| Rozhraní (technologie-agnostický) | `.../catalog/search/SearchClient.java` |
+| Implementace (Circuit Breaker + fallback) | `.../catalog/search/ElasticSearchClient.java` |
+
+### Hazelcast
+
+| Co | Soubor |
+|---|---|
+| Konfigurace (mapy `books`, `searchResults`, TTL, LRU) | `.../catalog/cache/CacheConfig.java` |
+| `@Cacheable` + `@CacheEvict` – Cache-Aside | `.../catalog/service/BookServiceImpl.java` |
+
+### Interceptor
+
+| Co | Soubor |
+|---|---|
+| Implementace – loguje method, URI, status, userId, ms, IP | `.../common/interceptor/AuditInterceptor.java` |
+| Registrace – `WebMvcConfigurer`, `/api/**`, všechnych 5 služeb | `.../common/interceptor/AuditInterceptorConfig.java` |
+
+### Kafka
+
+| Co | Soubor |
+|---|---|
+| Definice topiců (`orders`, `catalog`, `notifications`, `users`) | `.../common/kafka/KafkaTopics.java` |
+| Producer – výpůjčky | `.../order/kafka/KafkaOrderEventPublisher.java` |
+| Producer – uživatelé | `.../user/kafka/KafkaUserEventPublisher.java` |
+| Producer – katalog | `.../catalog/kafka/KafkaCatalogEventPublisher.java` |
+| Consumer – katalog (dekrementace/inkrementace kopií) | `.../catalog/kafka/CatalogKafkaConsumer.java` |
+| Consumer – objednávky (Saga APPROVED/REJECTED) | `.../order/kafka/OrderKafkaConsumer.java` |
+| Consumer – notifikace (mock e-mail) | `.../notification/kafka/NotificationKafkaConsumer.java` |
+
+### Security
+
+| Co | Soubor |
+|---|---|
+| JWT validace + ochrana endpointů (Gateway) | `.../gateway/config/SecurityConfig.java` |
+| Propagace `X-User-Id`, `X-User-Roles` do downstream | `.../gateway/proxy/ReverseProxyController.java` |
+| Vydávání JWT (RS256) | `.../auth/service/JwtTokenService.java` |
+| JWKS endpoint (`GET /oauth2/jwks`) | `.../auth/rest/JwksController.java` |
+| Autorizace rolí – `ROLE_ADMIN` pro write ops | `.../catalog/config/SecurityConfig.java` |
+| BCryptPasswordEncoder | `.../user/config/SecurityConfig.java` |
+| JWT claims utility (`userId`, `roles`) | `.../common/security/JwtClaimsUtils.java` |
+
+---
+
+## 4. Endpointy pro ověření zadání
+
+### 4.1 Cache – GET endpoint (aktivní i pasivní)
 
 Implementace: **Hazelcast embedded cache** v `libraflow-catalog-service`, vzor **Cache-Aside**.
 
@@ -66,7 +135,7 @@ Implementace: **Hazelcast embedded cache** v `libraflow-catalog-service`, vzor *
 
 **Kde v kódu:**
 - `libraflow-catalog-service/src/main/java/.../catalog/cache/CacheConfig.java` – konfigurace Hazelcast map
-- `libraflow-catalog-service/src/main/java/.../catalog/service/BookService.java` – anotace `@Cacheable("books")`, `@CacheEvict`
+- `libraflow-catalog-service/src/main/java/.../catalog/service/BookServiceImpl.java` – anotace `@Cacheable("books")`, `@CacheEvict`
 
 **Ověření cache curl:**
 ```bash
@@ -79,7 +148,7 @@ curl http://localhost:8080/api/v1/books/1
 
 ---
 
-### 2.2 Kafka – producer a consumer
+### 4.2 Kafka – producer a consumer
 
 Projekt používá **4 Kafka topics**. Níže jsou endpointy, které spouštějí producery, a třídy consumerů.
 
@@ -87,15 +156,15 @@ Projekt používá **4 Kafka topics**. Níže jsou endpointy, které spouštěj�
 
 | Endpoint | Spuštěný event (topic) | Třída producera |
 |---|---|---|
-| `POST /api/v1/orders` | `BookBorrowRequested` → topic `orders` | `OrderEventPublisher.publishBookBorrowRequested()` |
-| `PATCH /api/v1/orders/{id}/return` | `BookReturned` → topic `orders` | `OrderEventPublisher.publishBookReturned()` |
-| `POST /api/v1/users/register` | `UserRegistered` → topic `users` | `UserEventPublisher.publishUserRegistered()` |
-| Po Saga flow OrderService | `OrderApproved` / `OrderRejected` → topic `notifications` | `OrderEventPublisher` |
+| `POST /api/v1/orders` | `BookBorrowRequested` → topic `orders` | `KafkaOrderEventPublisher.publishBookBorrowRequested()` |
+| `PATCH /api/v1/orders/{id}/return` | `BookReturned` → topic `orders` | `KafkaOrderEventPublisher.publishBookReturned()` |
+| `POST /api/v1/users/register` | `UserRegistered` → topic `users` | `KafkaUserEventPublisher.publishUserRegistered()` |
+| Po Saga flow OrderService | `OrderApproved` / `OrderRejected` → topic `notifications` | `KafkaOrderEventPublisher` |
 
 **Kde v kódu (producers):**
-- `libraflow-order-service/src/main/java/.../order/kafka/OrderEventPublisher.java`
-- `libraflow-user-service/src/main/java/.../user/kafka/UserEventPublisher.java`
-- `libraflow-catalog-service/src/main/java/.../catalog/kafka/CatalogEventPublisher.java` (CopiesDecremented, BookUnavailable)
+- `libraflow-order-service/src/main/java/.../order/kafka/KafkaOrderEventPublisher.java`
+- `libraflow-user-service/src/main/java/.../user/kafka/KafkaUserEventPublisher.java`
+- `libraflow-catalog-service/src/main/java/.../catalog/kafka/KafkaCatalogEventPublisher.java` (CopiesDecremented, BookUnavailable)
 
 #### Kafka Consumer – kde najít
 
@@ -115,7 +184,7 @@ Projekt používá **4 Kafka topics**. Níže jsou endpointy, které spouštěj�
 
 ---
 
-### 2.3 Security – kde a jak
+### 4.3 Security – kde a jak
 
 **Architektura bezpečnosti:**
 
@@ -149,7 +218,7 @@ curl -X DELETE http://localhost:8080/api/v1/books/1 \
 
 ---
 
-### 2.4 Elasticsearch – kde a jak
+### 4.4 Elasticsearch – kde a jak
 
 Elasticsearch slouží jako **read side pro fulltext vyhledávání** (parciální **CQRS**).
 
@@ -158,14 +227,14 @@ Elasticsearch slouží jako **read side pro fulltext vyhledávání** (parciáln
 | Co | Kde |
 |---|---|
 | ES index | `books` index, dokument `BookSearchDocument.java` |
-| Synchronizace (write) | `BookService.create/update/delete()` → synchronně indexuje do ES přes `BookSearchRepository` |
-| Vyhledávání (read) | `BookController.search()` → `BookSearchRepository.findByQuery(q)` |
-| Circuit Breaker pro ES | `BookService.indexInElasticsearch()` obaleno Resilience4j – výpadek ES neshodí katalog |
+| Synchronizace (write) | `BookServiceImpl.create/update/delete()` → synchronně indexuje do ES přes `ElasticSearchClient` |
+| Vyhledávání (read) | `BookController.search()` → `ElasticSearchClient.search()` → `BookSearchRepository` |
+| Circuit Breaker pro ES | `ElasticSearchClient` obaluje všechny ES volání Resilience4j – výpadek ES neshodí katalog |
 
 **Kde v kódu:**
 - `libraflow-catalog-service/src/main/java/.../catalog/search/BookSearchDocument.java` – ES dokument
 - `libraflow-catalog-service/src/main/java/.../catalog/search/BookSearchRepository.java` – Spring Data ES repository
-- `libraflow-catalog-service/src/main/java/.../catalog/service/BookService.java` – metody `indexInElasticsearch()`, `deleteFromElasticsearch()`
+- `libraflow-catalog-service/src/main/java/.../catalog/search/ElasticSearchClient.java` – implementace s Circuit Breakerem
 
 **Endpoint:**
 ```bash
@@ -177,7 +246,7 @@ curl "http://localhost:8080/api/v1/books/search?q=tolkien"
 
 ---
 
-### 2.5 Interceptor – kde a jak
+### 4.5 Interceptor – kde a jak
 
 Implementace: `AuditInterceptor` v modulu `libraflow-common` – loguje **každý příchozí HTTP request** ve všech službách.
 
@@ -206,36 +275,36 @@ docker compose logs -f | grep "\[AUDIT\]"
 
 ---
 
-## 3. Implementované Use Cases
+## 5. Implementované Use Cases
 
-> Implementováno **5 Use Cases**. UC-02 (komentáře) vynecháno – viz [sekce 5](#5-co-není-implementováno).
+> Implementováno **5 Use Cases**. UC-02 (komentáře) vynecháno – viz [sekce 7](#7-co-není-implementováno).
 
 | ID | Název | Třída / endpoint |
 |---|---|---|
-| **UC-01** | Půjčení knihy (Saga choreography) | `OrderService.createOrder()` → `POST /api/v1/orders` |
-| **UC-03** | Vrácení knihy | `OrderService.returnBook()` → `PATCH /api/v1/orders/{id}/return` |
-| **UC-04** | Admin CRUD katalog (knihy + autoři) | `BookService`, `AuthorService` → `POST/PUT/DELETE /api/v1/books` |
-| **UC-05** | Registrace + login (JWT) | `UserService.register()` → `POST /api/v1/users/register` |
+| **UC-01** | Půjčení knihy (Saga choreography) | `OrderServiceImpl.createOrder()` → `POST /api/v1/orders` |
+| **UC-03** | Vrácení knihy | `OrderServiceImpl.returnBook()` → `PATCH /api/v1/orders/{id}/return` |
+| **UC-04** | Admin CRUD katalog (knihy + autoři) | `BookServiceImpl`, `AuthorServiceImpl` → `POST/PUT/DELETE /api/v1/books` |
+| **UC-05** | Registrace + login (JWT) | `UserServiceImpl.register()` → `POST /api/v1/users/register` |
 | **UC-06** | Periodická upomínka 3 dny před termínem | `DueDateReminderScheduler.sendDueDateReminders()` (cron `0 0 8 * * *`) |
 
 ---
 
-## 4. Design patterns – kde je najít
+## 6. Design patterns – kde je najít
 
 | Pattern | Kde / jak | Třída |
 |---|---|---|
-| **Saga choreography** | Order ↔ Catalog přes Kafka, bez centrálního orchestrátoru | `OrderEventPublisher`, `CatalogKafkaConsumer`, `OrderKafkaConsumer` |
+| **Saga choreography** | Order ↔ Catalog přes Kafka, bez centrálního orchestrátoru | `KafkaOrderEventPublisher`, `CatalogKafkaConsumer`, `OrderKafkaConsumer` |
 | **Database-per-Service** | 3 oddělené PostgreSQL DB v docker-compose | `docker/docker-compose.yml` – `postgres-users`, `postgres-catalog`, `postgres-orders` |
 | **API Gateway** | Jediný vstupní bod, reverse proxy + JWT forward | `ReverseProxyController` |
-| **CQRS (parciální)** | PostgreSQL = write side, Elasticsearch = read side (fulltext) | `BookService` (write) + `BookSearchRepository` (read) |
-| **Cache-Aside** | Hazelcast – načti z DB, ulož do cache, evict při write | `BookService` – `@Cacheable("books")`, `@CacheEvict` |
-| **Circuit Breaker** | Resilience4j – ES indexing + Auth→User volání | `BookService.indexInElasticsearch()`, `UserServiceClient` |
+| **CQRS (parciální)** | PostgreSQL = write side, Elasticsearch = read side (fulltext) | `BookServiceImpl` (write) + `BookSearchRepository` (read) |
+| **Cache-Aside** | Hazelcast – načti z DB, ulož do cache, evict při write | `BookServiceImpl` – `@Cacheable("books")`, `@CacheEvict` |
+| **Circuit Breaker** | Resilience4j – ES indexing + Auth→User volání | `ElasticSearchClient`, `UserServiceClient` |
 | **Optimistic + Pessimistic Locking** | `@Version` (optimistic) + `SELECT FOR UPDATE` (pessimistic) při dekrementaci kopií – ochrana proti oversell (NFR-07) | `Book.java` (`@Version`), `BookRepository.findByIdForUpdate()` |
 | **Interceptor** | Audit log každého requestu (method, URI, status, userId, ms) – NFR-03 | `AuditInterceptor` + `AuditInterceptorConfig` (`libraflow-common`) |
 
 ---
 
-## 5. Co není implementováno
+## 7. Co není implementováno
 
 | UC / Feature | Důvod |
 |---|---|
@@ -246,7 +315,7 @@ docker compose logs -f | grep "\[AUDIT\]"
 
 ---
 
-## 6. Testování
+## 8. Testování
 
 Funkční ověření celého systému je v **Postman kolekci**, která slouží jako automatizovaná end-to-end test suite:
 

@@ -12,7 +12,7 @@
 
     <groupId>cz.cvut.fel.nss</groupId>
     <artifactId>Libraflow</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>Libraflow</name>
     <description>LibraFlow - Event-Driven Microservices for library management (NSS semestral project)</description>
     <packaging>pom</packaging>
