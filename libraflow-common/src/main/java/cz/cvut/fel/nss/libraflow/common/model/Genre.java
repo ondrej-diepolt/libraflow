@@ -1,7 +1,7 @@
 package cz.cvut.fel.nss.libraflow.common.model;
 
 /**
- * Žánry knih. Převzato z původní EAR aplikace.
+ * Book genres. Carried over from the original EAR application.
  */
 public enum Genre {
     FICTION, NON_FICTION, SCIENCE, HISTORY, BIOGRAPHY, FANTASY, MYSTERY,

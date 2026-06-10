@@ -6,8 +6,8 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Auto-konfigurace AuditInterceptoru. Aktivuje se v každé mikroslužbě,
- * která má libraflow-common na classpath.
+ * Autoconfiguration of the AuditInterceptor. Activates in every microservice
+ * that has libraflow-common on the classpath.
  */
 @Configuration
 public class AuditInterceptorConfig implements WebMvcConfigurer {

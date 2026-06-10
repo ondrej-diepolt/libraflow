@@ -1,14 +1,14 @@
 package cz.cvut.fel.nss.libraflow.common.exception;
 
 /**
- * Základní výjimka pro všechny business chyby v LibraFlow.
+ * Base exception for all business errors in LibraFlow.
  */
 public class LibraFlowException extends RuntimeException {
-  public LibraFlowException(String message) {
-    super(message);
-  }
+    public LibraFlowException(String message) {
+        super(message);
+    }
 
-  public LibraFlowException(String message, Throwable cause) {
-    super(message, cause);
-  }
+    public LibraFlowException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

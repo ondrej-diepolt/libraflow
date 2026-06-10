@@ -20,21 +20,21 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.List;
 
 /**
- * Centrální mapování domain exceptions na HTTP odpovědi.
+ * Central mapping of domain exceptions to HTTP responses.
  *
- * <p>Auto-aktivuje se přes ComponentScan v každé mikroslužbě,
- * která má libraflow-common na classpath.</p>
+ * <p>Auto-activated via ComponentScan in every microservice that has
+ * libraflow-common on the classpath.</p>
  *
- * <p>Mapování:</p>
+ * <p>Mapping:</p>
  * <ul>
- *   <li>NotFoundException → 404</li>
- *   <li>BadRequestException → 400</li>
- *   <li>ConflictException → 409</li>
- *   <li>UnauthorizedException → 401</li>
- *   <li>ForbiddenException → 403</li>
- *   <li>UnprocessableEntityException → 422</li>
- *   <li>MethodArgumentNotValidException (@Valid fails) → 400 s field details</li>
- *   <li>Cokoli jiného → 500</li>
+ *   <li>NotFoundException -> 404</li>
+ *   <li>BadRequestException -> 400</li>
+ *   <li>ConflictException -> 409</li>
+ *   <li>UnauthorizedException -> 401</li>
+ *   <li>ForbiddenException -> 403</li>
+ *   <li>UnprocessableEntityException -> 422</li>
+ *   <li>MethodArgumentNotValidException (@Valid fails) -> 400 with field details</li>
+ *   <li>Anything else -> 500</li>
  * </ul>
  */
 @RestControllerAdvice
@@ -74,8 +74,8 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Validační chyby (@Valid na @RequestBody DTO).
-     * Vrací 400 s detaily jednotlivých field chyb.
+     * Validation errors (@Valid on a @RequestBody DTO).
+     * Returns 400 with the details of the individual field errors.
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex,
@@ -100,8 +100,8 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Catch-all pro neočekávané runtime chyby.
-     * Loguje s ERROR levelem (pro debugging), klientovi vrací generic message.
+     * Catch-all for unexpected runtime errors.
+     * Logs at ERROR level (for debugging), returns a generic message to the client.
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex, HttpServletRequest req) {

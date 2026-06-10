@@ -1,11 +1,11 @@
 package cz.cvut.fel.nss.libraflow.common.dto;
 
 /**
- * DTO pro výstup login response – obsahuje JWT access token.
+ * DTO for the login response - contains the JWT access token.
  *
- * <p>Formát odpovídá OAuth2 Bearer Token Response (RFC 6749 sekce 5.1).</p>
+ * <p>The format matches the OAuth2 Bearer Token Response (RFC 6749 section 5.1).</p>
  *
- * <p>Příklad JSON:</p>
+ * <p>Example JSON:</p>
  * <pre>
  * {
  *   "accessToken": "eyJhbGc...",
@@ -18,7 +18,7 @@ public class JwtTokenDto {
 
     private String accessToken;
     private String tokenType = "Bearer";
-    private long expiresIn;  // v sekundách
+    private long expiresIn;  // in seconds
 
     public JwtTokenDto() {}
 

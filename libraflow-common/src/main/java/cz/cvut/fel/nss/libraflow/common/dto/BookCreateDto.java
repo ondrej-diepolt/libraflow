@@ -7,6 +7,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DTO for the create/update book request input (UC-04).
+ *
+ * <p>Validation runs automatically via @Valid in the controller; the ISBN must be
+ * a valid ISBN-10 or ISBN-13.</p>
+ */
 public class BookCreateDto {
     @NotBlank @Size(max = 255) private String title;
     @NotBlank

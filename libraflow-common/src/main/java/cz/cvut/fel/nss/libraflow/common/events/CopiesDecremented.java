@@ -3,7 +3,7 @@ package cz.cvut.fel.nss.libraflow.common.events;
 import java.util.UUID;
 
 /**
- * CatalogService → OrderService. Saga krok 2 (success).
+ * CatalogService -> OrderService. Saga step 2 (success).
  */
 public class CopiesDecremented extends DomainEvent {
     private Long orderId;

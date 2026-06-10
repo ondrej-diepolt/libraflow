@@ -3,6 +3,9 @@ package cz.cvut.fel.nss.libraflow.common.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * DTO representing a book author. Used both as input (create/update) and as output.
+ */
 public class AuthorDto {
     private Long id;
     @NotBlank @Size(max = 100) private String firstName;

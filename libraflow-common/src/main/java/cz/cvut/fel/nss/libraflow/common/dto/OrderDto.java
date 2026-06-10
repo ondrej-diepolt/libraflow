@@ -4,6 +4,9 @@ import cz.cvut.fel.nss.libraflow.common.model.OrderStatus;
 
 import java.time.LocalDate;
 
+/**
+ * DTO for exposing loan (order) data over REST.
+ */
 public class OrderDto {
     private Long id;
     private Long userId;

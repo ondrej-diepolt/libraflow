@@ -5,12 +5,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Standardní formát chybové odpovědi pro REST API.
+ * Standard error response format for the REST API.
  *
- * <p>Všechny mikroslužby vrací chyby v tomto tvaru – díky tomu má
- * frontend / API klient konzistentní strukturu pro error handling.</p>
+ * <p>All microservices return errors in this shape - so the frontend / API
+ * client has a consistent structure for error handling.</p>
  *
- * <p>Příklad JSON:</p>
+ * <p>Example JSON:</p>
  * <pre>
  * {
  *   "timestamp": "2026-05-17T10:30:00Z",

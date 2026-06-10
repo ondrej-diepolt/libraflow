@@ -3,10 +3,10 @@ package cz.cvut.fel.nss.libraflow.common.dto;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * DTO pro vstup login požadavku.
+ * DTO for the login request input.
  *
- * <p>Validace probíhá automaticky díky @Valid v controlleru –
- * Spring vrátí 400 Bad Request pokud chybí username nebo password.</p>
+ * <p>Validation runs automatically thanks to @Valid in the controller -
+ * Spring returns 400 Bad Request if username or password is missing.</p>
  */
 public class LoginRequestDto {
 

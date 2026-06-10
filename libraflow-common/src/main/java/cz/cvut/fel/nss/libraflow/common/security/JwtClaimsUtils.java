@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Utility pro extrakci informací z JWT tokenu.
+ * Utility for extracting information from a JWT token.
  * Custom claims: userId, roles, username.
  */
 public final class JwtClaimsUtils {

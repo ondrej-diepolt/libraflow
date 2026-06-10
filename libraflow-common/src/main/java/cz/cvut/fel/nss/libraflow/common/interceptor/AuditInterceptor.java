@@ -10,8 +10,8 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * Spring HTTP Interceptor pro audit logging každého requestu (NFR-03).
- * Loguje method, URI, status, userId, durationMs, remoteIp.
+ * Spring HTTP interceptor for audit logging of every request (NFR-03).
+ * Logs method, URI, status, userId, durationMs, remoteIp.
  */
 public class AuditInterceptor implements HandlerInterceptor {
 

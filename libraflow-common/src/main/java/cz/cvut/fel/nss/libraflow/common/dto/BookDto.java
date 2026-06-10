@@ -6,6 +6,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DTO for exposing book data over REST, including its authors and available copies.
+ */
 public class BookDto {
     private Long id;
     private String title;

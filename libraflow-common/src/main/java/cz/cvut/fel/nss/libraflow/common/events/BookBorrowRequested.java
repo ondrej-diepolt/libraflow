@@ -3,7 +3,7 @@ package cz.cvut.fel.nss.libraflow.common.events;
 import java.util.UUID;
 
 /**
- * OrderService → CatalogService. Saga krok 1 (start).
+ * OrderService → CatalogService. Saga step 1 (start).
  */
 public class BookBorrowRequested extends DomainEvent {
     private Long orderId;
