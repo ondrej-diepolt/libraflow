@@ -17,21 +17,21 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Bezpečnostní konfigurace API Gateway.
+ * Security configuration for the API Gateway.
  *
- * <p>Gateway funguje jako OAuth2 Resource Server – validuje příchozí JWT
- * tokeny pomocí veřejného klíče staženého z JWKS endpointu Auth Serveru.</p>
+ * <p>The Gateway acts as an OAuth2 Resource Server - it validates incoming JWT
+ * tokens using the public key fetched from the Auth Server's JWKS endpoint.</p>
  *
- * <p>Veřejné endpointy (bez JWT):</p>
+ * <p>Public endpoints (no JWT required):</p>
  * <ul>
- *   <li>/api/v1/auth/** – login endpoint (jinak by nešlo se přihlásit)</li>
- *   <li>POST /api/v1/users/register – self-service registrace</li>
- *   <li>GET /api/v1/books/** – browse katalogu (read-only, public)</li>
- *   <li>GET /api/v1/authors/** – browse autorů (read-only, public)</li>
- *   <li>/actuator/health – health check</li>
+ *   <li>/api/v1/auth/** - login endpoint (otherwise login would be impossible)</li>
+ *   <li>POST /api/v1/users/register - self-service registration</li>
+ *   <li>GET /api/v1/books/** - browse the catalog (read-only, public)</li>
+ *   <li>GET /api/v1/authors/** - browse authors (read-only, public)</li>
+ *   <li>/actuator/health - health check</li>
  * </ul>
  *
- * <p>Vše ostatní vyžaduje validní JWT.</p>
+ * <p>Everything else requires a valid JWT.</p>
  */
 @Configuration
 public class SecurityConfig {
@@ -54,9 +54,9 @@ public class SecurityConfig {
     }
 
     /**
-     * Konvertuje JWT claim "roles" (List<String>) na Spring Security GrantedAuthority.
-     * <p>Bez tohoto by Spring čekal scope-based claims (scp/scope), ale my používáme
-     * custom claim 'roles' z Auth Serveru.</p>
+     * Converts the JWT "roles" claim (List<String>) into Spring Security GrantedAuthorities.
+     * <p>Without this Spring would expect scope-based claims (scp/scope), but we use a
+     * custom 'roles' claim issued by the Auth Server.</p>
      */
     @Bean
     public JwtAuthenticationConverter jwtAuthConverter() {
@@ -66,7 +66,7 @@ public class SecurityConfig {
     }
 
     /**
-     * Mapování JWT 'roles' claim na Spring Security autority.
+     * Maps the JWT 'roles' claim to Spring Security authorities.
      */
     static class RolesClaimConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
         @Override

@@ -20,29 +20,29 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
- * Reverse Proxy – forwarduje všechny /api/** requesty na backend služby.
+ * Reverse Proxy - forwards all /api/** requests to the backend services.
  *
- * <p>Logika:</p>
+ * <p>Flow:</p>
  * <ol>
- *   <li>Zjistí URI requestu (např. /api/v1/users/register)</li>
- *   <li>V routing tabulce najde nejlepší (nejdelší) prefix match</li>
- *   <li>Pokud je request autentizovaný (má JWT), extrahuje claims
- *       a přidá je jako X-User-Id / X-Username / X-User-Roles headers</li>
- *   <li>Forwardne request s upravenými headers</li>
- *   <li>Vrátí response klientovi 1:1</li>
+ *   <li>Determine the request URI (e.g. /api/v1/users/register)</li>
+ *   <li>Find the best (longest) prefix match in the routing table</li>
+ *   <li>If the request is authenticated (has a JWT), extract the claims
+ *       and add them as X-User-Id / X-Username / X-User-Roles headers</li>
+ *   <li>Forward the request with the adjusted headers</li>
+ *   <li>Return the response to the client 1:1</li>
  * </ol>
  *
- * <p><b>Zero-trust pattern:</b> Backend služby nevalidují JWT samy.
- * Gateway už to udělala – backend pouze čte X-User-Id z headerů a věří jim.
- * V Docker / k8s prostředí backend porty nejsou veřejně exponované,
- * takže nikdo nemůže obejít Gateway.</p>
+ * <p><b>Zero-trust pattern:</b> the backend services do not validate the JWT themselves.
+ * The Gateway has already done it - the backend only reads X-User-Id from the headers and
+ * trusts them. In a Docker / k8s environment the backend ports are not publicly exposed,
+ * so nobody can bypass the Gateway.</p>
  */
 @RestController
 public class ReverseProxyController {
 
     private static final Logger log = LoggerFactory.getLogger(ReverseProxyController.class);
 
-    // Custom headers pro propagaci user kontextu na backend
+    // Custom headers for propagating the user context to the backend
     private static final String HEADER_USER_ID = "X-User-Id";
     private static final String HEADER_USERNAME = "X-Username";
     private static final String HEADER_USER_ROLES = "X-User-Roles";
@@ -78,19 +78,19 @@ public class ReverseProxyController {
         try {
             RestClient.RequestBodySpec spec = restClient.method(method).uri(targetUrl);
 
-            // Propagacia Content-Type pokud je v requestu
+            // Propagate Content-Type if present on the request
             String contentType = request.getHeader(HttpHeaders.CONTENT_TYPE);
             if (contentType != null) {
                 spec.contentType(MediaType.parseMediaType(contentType));
             }
 
-            // Forward Authorization header na backend (backend validuje JWT samostatne)
+            // Forward the Authorization header to the backend (the backend validates the JWT on its own)
             String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
             if (authHeader != null) {
                 spec.header(HttpHeaders.AUTHORIZATION, authHeader);
             }
 
-            // Propagace user kontextu z JWT (pokud autentizovaný)
+            // Propagate the user context from the JWT (if authenticated)
             addUserContextHeaders(spec);
 
             ResponseEntity<String> response = (body != null && !body.isEmpty())
@@ -114,18 +114,18 @@ public class ReverseProxyController {
     }
 
     /**
-     * Pokud je request autentizovaný (má validní JWT v SecurityContext),
-     * extrahuje claims a přidá je jako headers.
+     * If the request is authenticated (has a valid JWT in the SecurityContext),
+     * extracts the claims and adds them as headers.
      *
-     * <p>Headers které backend dostane:</p>
+     * <p>Headers the backend receives:</p>
      * <ul>
      *   <li>X-User-Id: 1</li>
      *   <li>X-Username: admin</li>
      *   <li>X-User-Roles: ROLE_ADMIN,ROLE_MEMBER (comma-separated)</li>
      * </ul>
      *
-     * <p>Pro public endpointy (registrace, browse katalogu) Authentication
-     * je null, žádné headers se nepropagují.</p>
+     * <p>For public endpoints (registration, catalog browsing) the Authentication
+     * is null and no headers are propagated.</p>
      */
     private void addUserContextHeaders(RestClient.RequestBodySpec spec) {
         Object authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -135,7 +135,7 @@ public class ReverseProxyController {
 
         Jwt jwt = jwtAuth.getToken();
 
-        // userId claim (Long v JWT, ale string v headeru)
+        // userId claim (Long in the JWT, but a string in the header)
         Object userId = jwt.getClaim("userId");
         if (userId != null) {
             spec.header(HEADER_USER_ID, userId.toString());
