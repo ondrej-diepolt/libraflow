@@ -5,21 +5,21 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 
 /**
- * API Gateway – jediný vstupní bod do systému LibraFlow.
+ * API Gateway - the single entry point into the LibraFlow system.
  *
- * <p>Zodpovědnosti:</p>
+ * <p>Responsibilities:</p>
  * <ul>
- *   <li>Validace JWT tokenů (přes JWKS z Auth Serveru)</li>
- *   <li>Reverse proxy: routování requestů na backend mikroslužby</li>
- *   <li>Propagace user kontextu jako X-User-Id / X-User-Roles headers</li>
+ *   <li>JWT token validation (via JWKS from the Auth Server)</li>
+ *   <li>Reverse proxy: routing requests to the backend microservices</li>
+ *   <li>Propagating the user context as X-User-Id / X-User-Roles headers</li>
  * </ul>
  *
- * <p>Třída si zachovává původní název LibraflowApplication a balíček
- * cz.cvut.fel.nss.libraflow (kořen) z historických důvodů – byla
- * vstupním bodem monolitické aplikace před dekompozicí.</p>
+ * <p>The class keeps its original name LibraflowApplication and the root package
+ * cz.cvut.fel.nss.libraflow for historical reasons - it was the entry point of the
+ * monolithic application before the decomposition.</p>
  *
- * <p>ComponentScan zahrnuje balíček 'gateway' (logika Gateway) a 'common'
- * (sdílené GlobalExceptionHandler).</p>
+ * <p>The ComponentScan includes the 'gateway' package (gateway logic) and 'common'
+ * (the shared GlobalExceptionHandler).</p>
  */
 @SpringBootApplication
 @ComponentScan(basePackages = {

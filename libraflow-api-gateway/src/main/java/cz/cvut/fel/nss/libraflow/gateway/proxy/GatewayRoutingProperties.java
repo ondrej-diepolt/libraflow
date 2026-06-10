@@ -6,13 +6,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Konfigurační properties pro routovací pravidla Gateway.
+ * Configuration properties for the Gateway routing rules.
  *
- * <p>Routy jako list objektů (ne Map) – Spring ConfigurationProperties má
- * problém s klíči obsahujícími lomítka, protože je interpretuje jako
- * nested properties.</p>
+ * <p>Routes are a list of objects (not a Map) - Spring ConfigurationProperties has
+ * trouble with keys containing slashes, because it interprets them as nested
+ * properties.</p>
  *
- * <p>Příklad konfigurace v application.yml:</p>
+ * <p>Example configuration in application.yml:</p>
  * <pre>
  * libraflow:
  *   gateway:
@@ -32,7 +32,7 @@ public class GatewayRoutingProperties {
     public void setRoutes(List<Route> routes) { this.routes = routes; }
 
     /**
-     * Jednotlivá routovací pravidla: URL prefix → backend URL.
+     * A single routing rule: URL prefix -> backend URL.
      */
     public static class Route {
         private String prefix;

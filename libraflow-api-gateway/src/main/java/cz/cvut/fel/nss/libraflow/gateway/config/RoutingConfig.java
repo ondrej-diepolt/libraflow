@@ -7,10 +7,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 /**
- * Konfigurace pro Reverse Proxy:
+ * Configuration for the Reverse Proxy:
  * <ul>
- *   <li>Aktivuje GatewayRoutingProperties (čte z application.yml)</li>
- *   <li>Poskytuje RestClient bean pro forward requestů na backend</li>
+ *   <li>Enables GatewayRoutingProperties (read from application.yml)</li>
+ *   <li>Provides a RestClient bean for forwarding requests to the backend</li>
  * </ul>
  */
 @Configuration
@@ -18,8 +18,8 @@ import org.springframework.web.client.RestClient;
 public class RoutingConfig {
 
     /**
-     * RestClient pro forwardování requestů na backend služby.
-     * <p>Bez baseUrl – plnou URL si poskládá ReverseProxyController.</p>
+     * RestClient used to forward requests to the backend services.
+     * <p>No baseUrl - the full URL is assembled by ReverseProxyController.</p>
      */
     @Bean
     public RestClient proxyRestClient() {
